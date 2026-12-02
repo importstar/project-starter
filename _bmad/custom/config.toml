@@ -9,6 +9,12 @@
 # Team keys only. Personal keys (user_name, communication_language,
 # user_skill_level) live in .local/profile.md — see AGENTS.md section 6.
 
+[core]
+# Set the real name during Project Init (AGENTS.md section 0.2).
+# "[Project Name]" means this project has not been initialised yet.
+# Overrides project_name = "project-starter" written by the installer.
+project_name = "[Project Name]"
+
 [modules.bmm]
 # Let BMAD read signed-off team docs (.specs/) as project context, so a
 # teammate's promoted PRD/FEAT is visible even without their _bmad-output/.

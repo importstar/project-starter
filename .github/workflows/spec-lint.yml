@@ -15,9 +15,12 @@ on:
       - '_bmad/**'
       - '_bmad-output/**'
       - 'apps/**/*.md'
+      - '.template-version'
   push:
     branches:
       - main
+    tags:
+      - 'v*'
 
 jobs:
   lint-specs:
@@ -41,6 +44,7 @@ jobs:
           test -f AGENTS.md
           test -f tokens.json
           test -f .local/profile.example.md
+          test -f .template-version
           echo "Spec structure validation passed!"
 
       - name: Validate BMAD Skills (Gate 0-1 allowlist)
@@ -48,3 +52,22 @@ jobs:
 
       - name: Validate Local/Shared split & tool entry files
         run: bash .github/scripts/check-workspace.sh
+
+  template-version:
+    name: Template version matches release tag
+    # Template repo only: generated projects keep the version they were created from.
+    if: github.repository == 'importstar/project-starter' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Compare .template-version with tag
+        run: |
+          file_version=$(tr -d '[:space:]' < .template-version)
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ "$file_version" != "$tag_version" ]; then
+            echo "::error file=.template-version::.template-version คือ $file_version แต่ Tag คือ $GITHUB_REF_NAME ให้แก้ไฟล์เป็น $tag_version แล้ว commit ก่อนสร้าง Tag ใหม่"
+            exit 1
+          fi
+          echo "Template version $file_version matches $GITHUB_REF_NAME"
