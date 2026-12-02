@@ -5,10 +5,16 @@ on:
     paths:
       - '.specs/**'
       - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - 'GEMINI.md'
       - 'tokens.json'
+      - '.gitignore'
       - '.agents/**'
       - '.claude/**'
+      - '.local/**'
       - '_bmad/**'
+      - '_bmad-output/**'
+      - 'apps/**/*.md'
   push:
     branches:
       - main
@@ -24,14 +30,21 @@ jobs:
       - name: Validate Markdown Files Exist & Structure
         run: |
           echo "Checking .specs directory..."
+          test -d .specs/product
           test -d .specs/features
           test -d .specs/rfcs
           test -d .specs/amendments
           test -d .specs/writeups
-          echo "Checking AGENTS.md & tokens.json..."
+          test -f .specs/ROLES.md
+          test -f .specs/LINKS.md
+          echo "Checking AGENTS.md, tokens.json & profile template..."
           test -f AGENTS.md
           test -f tokens.json
+          test -f .local/profile.example.md
           echo "Spec structure validation passed!"
 
       - name: Validate BMAD Skills (Gate 0-1 allowlist)
         run: bash .github/scripts/check-skills.sh
+
+      - name: Validate Local/Shared split & tool entry files
+        run: bash .github/scripts/check-workspace.sh

@@ -5,3 +5,11 @@
 #
 # [agents.bmad-agent-pm]
 # description = "Prefers short, bulleted PRDs over narrative drafts."
+#
+# Team keys only. Personal keys (user_name, communication_language,
+# user_skill_level) live in .local/profile.md — see AGENTS.md section 6.
+
+[modules.bmm]
+# Let BMAD read signed-off team docs (.specs/) as project context, so a
+# teammate's promoted PRD/FEAT is visible even without their _bmad-output/.
+project_knowledge = "{project-root}/.specs"
