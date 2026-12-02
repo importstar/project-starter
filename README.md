@@ -14,8 +14,8 @@
 | **Tech Lead / Architect** | [ชื่อ Tech Lead] |
 | **สถานะปัจจุบัน (Current Phase)** | `Phase 1: Discovery & Scope Hardening` |
 | **Sign-off Gate ล่าสุด** | `Gate 0: Contract Hardening (In Progress)` |
-| **Figma / Design File** | [Link Figma] |
-| **SOW / Contract Document** | [Link SOW / Google Drive] |
+| **เอกสารนอก Repo (SOW, Figma, NAS, Vault)** | ดูสารบัญที่ [`.specs/LINKS.md`](.specs/LINKS.md) |
+| **Role ในทีม** | ดู [`.specs/ROLES.md`](.specs/ROLES.md) |
 
 ---
 
@@ -46,10 +46,15 @@ flowchart LR
 ```text
 .
 ├── .specs/                     # 📂 Single Source of Truth
+│   ├── product/                # Brief, PRFAQ, PRD, Epics (Gate 0)
 │   ├── features/               # Feature Specs (FEAT-XXX.md)
 │   ├── rfcs/                   # Architecture Designs (RFC-XXX.md)
 │   ├── amendments/             # Signed-off Change Requests (CR-XXX.md)
-│   └── writeups/               # Handover & Post-mortem docs
+│   ├── writeups/               # Handover & Post-mortem docs
+│   ├── ROLES.md                # 👥 Role ในโปรเจกต์และหน้าที่
+│   └── LINKS.md                # 🔗 สารบัญเอกสารนอก Repo
+├── .local/                     # 🔒 ของแต่ละเครื่อง ไม่ commit (profile.md)
+├── _bmad-output/               # 🔒 Working memory ของ BMAD ไม่ commit
 ├── .github/                    # 🤖 Issue/PR templates & Workflows
 ├── AGENTS.md                   # 📜 กฎสถาปัตยกรรม & AI Guardrails
 ├── tokens.json                 # 🎨 Design Tokens จาก Figma
@@ -59,6 +64,13 @@ flowchart LR
 ---
 
 ## 🚀 Quick Start Guide
+
+### ครั้งแรกบนเครื่องใหม่ (ทุกคน ใช้ AI tool ตัวไหนก็ได้)
+1. เปิดโปรเจกต์ด้วย AI tool ที่ใช้อยู่ (Claude Code, Codex, Cursor ฯลฯ) ทุกตัวอ่านกฎจาก `AGENTS.md`
+2. Agent จะเสนอรายการ Role จาก [`.specs/ROLES.md`](.specs/ROLES.md) ให้เลือก (เลือกได้หลาย Role) แล้วบันทึกลง `.local/profile.md` ซึ่งเป็นไฟล์ของเครื่องคุณเอง ไม่ถูก commit
+   > ถ้าจะสร้างเองก็ได้: `cp .local/profile.example.md .local/profile.md` แล้วกรอกค่า
+3. ติดตั้ง Git hooks: `lefthook install` hook จะกันไม่ให้ไฟล์ Local-only (`_bmad-output/`, `.local/`, `*.user.toml`) หลุดเข้า commit
+4. Output ของ BMAD จะอยู่ใน `_bmad-output/` ในเครื่องคุณ เมื่องานเสร็จให้ Promote เข้า `.specs/` ผ่าน PR (ดู `AGENTS.md` หมวด 6)
 
 ### สำหรับ PM / BA (Phase 1: Discovery)
 1. สร้าง Feature Spec ใหม่จาก [`.specs/features/FEAT-template.md`](.specs/features/FEAT-template.md) และตั้งชื่อเป็น `FEAT-001-[feature-name].md`
@@ -88,7 +100,7 @@ rm -rf apps/api/.git
 ### สำหรับผู้ใช้ Claude Code (ทุกคนในทีม)
 1. เปิดโปรเจกต์ด้วย `claude` แล้วกด Trust folder → Claude Code จะถามให้ติดตั้ง Plugin **pstack** (จาก `cursor/plugins`) ให้กดยอมรับ
 2. Model ของ pstack ตั้งไว้แล้วใน `.claude/rules/pstack-models.md` (ใช้ร่วมกันทั้งทีม) ไม่ต้องรัน `/pstack:setup-pstack` และอย่าสร้าง `~/.claude/rules/pstack-models.md` ซ้อน
-3. `CLAUDE.md` เป็น symlink ไปที่ `AGENTS.md` ให้แก้กฎที่ `AGENTS.md` เท่านั้น
+3. `CLAUDE.md` เป็น symlink ไปที่ `AGENTS.md` ให้แก้กฎที่ `AGENTS.md` เท่านั้น (เครื่องมืออื่นที่ต้องใช้ชื่อไฟล์ของตัวเองก็ทำ symlink แบบเดียวกัน ดู `AGENTS.md` หมวด 8)
 4. ใช้เครื่องมือตาม Gate (รายละเอียดใน `AGENTS.md` หมวด 5):
 
 | Gate | เครื่องมือ |

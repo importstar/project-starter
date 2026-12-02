@@ -17,7 +17,8 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(lefthook run:*)",
-      "Bash(bash .github/scripts/check-skills.sh)"
+      "Bash(bash .github/scripts/check-skills.sh)",
+      "Bash(bash .github/scripts/check-workspace.sh)"
     ],
     "deny": [
       "Read(./**/.env)",
