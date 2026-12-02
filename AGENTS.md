@@ -7,7 +7,9 @@
 
 ## 🧭 0. Session Start Protocol (ทุกเครื่องมือ ทุก Session)
 
-ก่อนเริ่มงานแรกของทุก Session ให้ Agent ทำตามลำดับนี้
+ก่อนเริ่มงานแรกของทุก Session ให้ Agent ทำหมวด 0.1 แล้วตามด้วย 0.2
+
+### 0.1 Profile ของเจ้าของเครื่อง
 
 1. **อ่าน `.local/profile.md`**: ไฟล์นี้บอกว่าเจ้าของเครื่องชื่ออะไร ถือ Role อะไร (Role ID ตาม `.specs/ROLES.md`) และต้องการให้คุยด้วยภาษาอะไร
 2. **ถ้าไม่มีไฟล์นี้ หรือ `roles` ว่าง ต้องทำ Onboarding ให้เสร็จก่อนงานที่สร้างหรือแก้ไฟล์ทุกชนิด** (คำถามที่ไม่ต้องแก้ไฟล์ตอบไปก่อนได้ แต่ต้องชวนผู้ใช้ทำ Onboarding ในคำตอบนั้นด้วย)
@@ -21,6 +23,18 @@
    * Role ไม่ได้ให้สิทธิ์ Sign-off กฎ Always-pause ในหมวด 5 ยังใช้ทุกกรณี
 4. **เปลี่ยน Role ได้ตลอด**: เมื่อผู้ใช้บอกว่า Role เปลี่ยน ให้แก้ `.local/profile.md` และอัปเดตค่า `updated`
 5. **Profile เป็นข้อมูลส่วนตัว**: ห้ามคัดลอกเนื้อหาลงไฟล์ที่ Commit, ลง PR description หรือส่งให้บริการภายนอก
+
+### 0.2 Project Init (ทำครั้งเดียว หลังสร้างโปรเจกต์ใหม่จาก Template)
+
+**โปรเจกต์ที่ยังไม่ได้ Init** คือโปรเจกต์ที่ `project_name` ใน `_bmad/custom/config.toml` ยังเป็น `"[Project Name]"` ยกเว้น repo `importstar/project-starter` ซึ่งเป็นตัว Template เอง (ตรวจจาก `git remote get-url origin`) ห้าม Init ใน repo นั้น
+
+เมื่อพบโปรเจกต์ที่ยังไม่ได้ Init ให้แจ้งผู้ใช้และเสนอทำขั้นตอนต่อไปนี้ (ควรเป็นคนที่ถือ Role `pm` หรือ `tech-lead`)
+
+1. ถามชื่อโปรเจกต์ แล้วใส่ใน `project_name` ของ `_bmad/custom/config.toml` และแทน `[Project Name]` ในหัวข้อของ `README.md`
+2. กรอกแถว **Template** ใน README Quick Facts เป็น `project-starter v<ค่าใน .template-version> · สร้างเมื่อ <วันที่ Init>`
+3. **ห้ามแก้ `.template-version`**: ไฟล์นี้เป็นหลักฐานว่าโปรเจกต์สร้างจาก Template เวอร์ชันไหน
+4. **ห้ามแก้ไฟล์ Installer-managed ใน `_bmad/` เพื่อเปลี่ยนชื่อ**: ค่าใน `_bmad/custom/config.toml` ชนะไฟล์เหล่านั้นอยู่แล้วตามหมวด 6.3 ข้อ 3
+5. ชวนผู้ใช้กรอก Quick Facts ที่เหลือใน README และ `.specs/LINKS.md` แล้ว Commit ด้วยข้อความ `chore: init project from project-starter v<version>`
 
 ---
 
@@ -168,7 +182,7 @@ BMAD ใช้เฉพาะ **Gate 0–1** (Requirement) ส่วน **Gate 2
 
 1. **ค่าของทีม (Commit)**: `project_name`, `document_output_language`, `output_folder`, Path ของ Module และ Override ของ Agent/Skill ให้แก้ที่ `_bmad/custom/config.toml` หรือ `_bmad/custom/<skill>.toml`
 2. **ค่าส่วนตัว (ไม่ Commit)**: `user_name`, `communication_language` และ `user_skill_level` ให้ใช้ `.local/profile.md` เป็นแหล่งข้อมูลหลัก ค่าอื่นที่เฉพาะกับ BMAD ให้ใส่ใน `_bmad/custom/config.user.toml` หรือ `_bmad/custom/<skill>.user.toml`
-3. **ค่าใน Profile ชนะเสมอ**: ค่าส่วนตัวใน `.local/profile.md` ใช้แทนค่าเดียวกันในไฟล์ของ `_bmad/` ทุกไฟล์ รวมถึง `user_name` ใน `_bmad/*/config.yaml` ที่ Installer ใส่ชื่อคนติดตั้งไว้
+3. **ค่าใน Profile และ `_bmad/custom/` ชนะไฟล์ Installer เสมอ**: ค่าส่วนตัวใน `.local/profile.md` และค่าของทีมใน `_bmad/custom/config.toml` ใช้แทนค่าเดียวกันในไฟล์ Installer-managed ทุกไฟล์ (`_bmad/config.toml`, `_bmad/*/config.yaml`) BMAD skill บางตัวอ่าน `_bmad/bmm/config.yaml` ตรงๆ ไฟล์นั้นยังมีค่าที่ Installer เขียนไว้ตอนสร้าง Template เช่น `user_name: IMPS` และ `project_name: project-starter` ห้ามนำค่าเหล่านี้ไปใช้
 4. **ค่าส่วนตัวห้ามทับค่าของทีม**: ห้ามตั้ง `document_output_language`, `output_folder` หรือ Path ของ Module ในไฟล์ส่วนตัว เพราะเอกสารที่ Promote ต้องเป็นภาษาและโครงสร้างเดียวกันทั้งทีม
 5. **BMAD install ใช้ร่วมกัน**: ห้าม gitignore `_bmad/` หรือ `.agents/skills/` ทั้งโฟลเดอร์ ทุกคนต้องใช้ BMAD Version เดียวกัน และ CI ต้องตรวจ Allowlist ของ Gate 0–1 ได้ การติดตั้งใหม่หรืออัปเกรด BMAD ให้ทำผ่าน PR
 

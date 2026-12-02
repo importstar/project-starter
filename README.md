@@ -16,6 +16,7 @@
 | **Sign-off Gate ล่าสุด** | `Gate 0: Contract Hardening (In Progress)` |
 | **เอกสารนอก Repo (SOW, Figma, NAS, Vault)** | ดูสารบัญที่ [`.specs/LINKS.md`](.specs/LINKS.md) |
 | **Role ในทีม** | ดู [`.specs/ROLES.md`](.specs/ROLES.md) |
+| **Template** | project-starter `v[X.Y.Z]` · สร้างเมื่อ [YYYY-MM-DD] |
 
 ---
 
@@ -64,6 +65,11 @@ flowchart LR
 ---
 
 ## 🚀 Quick Start Guide
+
+### เริ่มโปรเจกต์ใหม่จาก Template (ทำครั้งเดียว โดย PM หรือ Tech Lead)
+1. สร้าง repo ใหม่จาก `importstar/project-starter` (Use this template)
+2. เปิดด้วย AI tool ตัวไหนก็ได้ Agent จะตรวจเจอว่าโปรเจกต์ยังไม่ได้ Init แล้วพาตั้งชื่อโปรเจกต์ และกรอกแถว **Template** ใน Quick Facts จากไฟล์ `.template-version` (ดู `AGENTS.md` หมวด 0.2)
+3. ห้ามแก้ `.template-version` ไฟล์นี้บอกว่าโปรเจกต์สร้างจาก Template เวอร์ชันไหน
 
 ### ครั้งแรกบนเครื่องใหม่ (ทุกคน ใช้ AI tool ตัวไหนก็ได้)
 1. เปิดโปรเจกต์ด้วย AI tool ที่ใช้อยู่ (Claude Code, Codex, Cursor ฯลฯ) ทุกตัวอ่านกฎจาก `AGENTS.md`
