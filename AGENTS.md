@@ -1,40 +1,43 @@
-# AGENTS.md - Project Architectural Rules & Agent Guidelines
+# AGENTS.md - Project Rules & Agent Guidelines
 
-> **คำเตือนสำหรับ AI Agent**: ไฟล์นี้คือข้อกำหนดและกฎเหล็กสูงสุดของโปรเจกต์ (Single Source of Truth for Architecture & Conventions) คุณต้องปฏิบัติตามกฎในเอกสารนี้อย่างเคร่งครัดทุกครั้งที่สร้างหรือแก้ไขโค้ด
-> กฎชุดนี้ใช้กับทุกเครื่องมือและทุกโมเดล (Claude Code, Codex, Cursor, Gemini และอื่นๆ) ดูหมวด 8
+> **คำเตือนสำหรับ AI Agent**: ไฟล์นี้คือกฎสูงสุดของโปรเจกต์ ต้องทำตามทุกครั้งที่สร้างหรือแก้ไฟล์
+> ใช้กับทุกเครื่องมือและทุกโมเดล (Claude Code, Codex, Cursor, Gemini ฯลฯ) ดูหมวด 8
+> กระบวนการทำงานอิง [AI-native SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) ของ Anthropic (หมวด 5)
 
 ---
 
 ## 🧭 0. Session Start Protocol (ทุกเครื่องมือ ทุก Session)
 
-ก่อนเริ่มงานแรกของทุก Session ให้ Agent ทำหมวด 0.1 แล้วตามด้วย 0.2
+ก่อนเริ่มงานแรกของทุก Session ให้ทำหมวด 0.1 แล้วตามด้วย 0.2
 
 ### 0.1 Profile ของเจ้าของเครื่อง
 
-1. **อ่าน `.local/profile.md`**: ไฟล์นี้บอกว่าเจ้าของเครื่องชื่ออะไร ถือ Role อะไร (Role ID ตาม `.specs/ROLES.md`) และต้องการให้คุยด้วยภาษาอะไร
-2. **ถ้าไม่มีไฟล์นี้ หรือ `roles` ว่าง ต้องทำ Onboarding ให้เสร็จก่อนงานที่สร้างหรือแก้ไฟล์ทุกชนิด** (คำถามที่ไม่ต้องแก้ไฟล์ตอบไปก่อนได้ แต่ต้องชวนผู้ใช้ทำ Onboarding ในคำตอบนั้นด้วย)
-   1. สรุปตาราง Role จาก `.specs/ROLES.md` (Role ID, งานหลัก, Gate) พร้อมชุด Role ที่พบบ่อย แล้วให้ผู้ใช้เลือก **ได้มากกว่า 1 Role**
-   2. ถาม `user_name`, `communication_language`, `user_skill_level` และ `primary_role` (ถามเฉพาะเมื่อเลือกหลาย Role)
-   3. สร้าง `.local/profile.md` จาก `.local/profile.example.md` แล้วแสดงผลให้ผู้ใช้ยืนยัน
-   4. ห้ามเดา Role จากชื่อ, Git config หรือประวัติ Commit ผู้ใช้ต้องเลือกเอง
-3. **ใช้ Role เป็นบริบทในการทำงาน**:
-   * แนะนำ Gate, เครื่องมือ และไฟล์ที่ควรแตะ ตามคอลัมน์ของ Role นั้นใน `.specs/ROLES.md`
-   * ถ้างานอยู่นอกพื้นที่ของ Role ให้ทำตาม `.specs/ROLES.md` หมวด 3 (ทักท้วง 1 ครั้ง แล้วทำต่อเมื่อผู้ใช้ยืนยัน)
-   * Role ไม่ได้ให้สิทธิ์ Sign-off กฎ Always-pause ในหมวด 5 ยังใช้ทุกกรณี
-4. **เปลี่ยน Role ได้ตลอด**: เมื่อผู้ใช้บอกว่า Role เปลี่ยน ให้แก้ `.local/profile.md` และอัปเดตค่า `updated`
-5. **Profile เป็นข้อมูลส่วนตัว**: ห้ามคัดลอกเนื้อหาลงไฟล์ที่ Commit, ลง PR description หรือส่งให้บริการภายนอก
+1. **อ่าน `.local/profile.md`**: บอกชื่อ, Role (Role ID ตาม `specs/ROLES.md`) และภาษาที่ใช้คุย
+2. **ถ้าไม่มีไฟล์นี้ หรือ `roles` ว่าง ต้องทำ Onboarding ให้เสร็จก่อนงานที่สร้างหรือแก้ไฟล์ทุกชนิด** (คำถามที่ไม่ต้องแก้ไฟล์ตอบได้ก่อน แต่ต้องชวนทำ Onboarding ด้วย)
+   1. สรุปตาราง Role จาก `specs/ROLES.md` (Role ID, งานหลัก, Stage) พร้อมชุด Role ที่พบบ่อย ให้ผู้ใช้เลือก **ได้มากกว่า 1 Role**
+   2. ถาม `user_name`, `communication_language`, `user_skill_level` และ `primary_role` (เฉพาะเมื่อเลือกหลาย Role)
+   3. สร้าง `.local/profile.md` จาก `.local/profile.example.md` แล้วแสดงให้ผู้ใช้ยืนยัน
+   4. ห้ามเดา Role จากชื่อ, Git config หรือประวัติ Commit
+3. **ใช้ Role เป็นบริบท**: แนะนำ Stage, เครื่องมือ และไฟล์ตามคอลัมน์ของ Role ใน `specs/ROLES.md` ถ้างานอยู่นอกพื้นที่ของ Role ให้ทักท้วง 1 ครั้งตาม `specs/ROLES.md` หมวด 3 Role ไม่ได้ให้สิทธิ์อนุมัติ และกฎ Always-pause ในหมวด 5 ใช้ทุกกรณี
+4. **เปลี่ยน Role ได้ตลอด**: แก้ `.local/profile.md` และอัปเดต `updated`
+5. **Profile เป็นข้อมูลส่วนตัว**: ห้ามคัดลอกลงไฟล์ที่ Commit, PR description หรือบริการภายนอก
 
 ### 0.2 Project Init (ทำครั้งเดียว หลังสร้างโปรเจกต์ใหม่จาก Template)
 
-**โปรเจกต์ที่ยังไม่ได้ Init** คือโปรเจกต์ที่ `project_name` ใน `_bmad/custom/config.toml` ยังเป็น `"[Project Name]"` ยกเว้น repo `importstar/project-starter` ซึ่งเป็นตัว Template เอง (ตรวจจาก `git remote get-url origin`) ห้าม Init ใน repo นั้น
+**โปรเจกต์ที่ยังไม่ได้ Init** คือโปรเจกต์ที่หัวข้อแรกของ `README.md` ยังมี `[Project Name]` ยกเว้น repo `importstar/project-starter` ซึ่งเป็นตัว Template เอง (ตรวจจาก `git remote get-url origin`) ห้าม Init ใน repo นั้น
 
-เมื่อพบโปรเจกต์ที่ยังไม่ได้ Init ให้แจ้งผู้ใช้และเสนอทำขั้นตอนต่อไปนี้ (ควรเป็นคนที่ถือ Role `pm` หรือ `tech-lead`)
+เมื่อพบ ให้แจ้งผู้ใช้และเสนอทำขั้นตอนต่อไปนี้ (ควรเป็น Role `pm` หรือ `tech-lead`)
 
-1. ถามชื่อโปรเจกต์ แล้วใส่ใน `project_name` ของ `_bmad/custom/config.toml` และแทน `[Project Name]` ในหัวข้อของ `README.md`
+1. ถามชื่อโปรเจกต์ แล้วแทน `[Project Name]` ในหัวข้อของ `README.md`
 2. กรอกแถว **Template** ใน README Quick Facts เป็น `project-starter v<ค่าใน .template-version> · สร้างเมื่อ <วันที่ Init>`
-3. **ห้ามแก้ `.template-version`**: ไฟล์นี้เป็นหลักฐานว่าโปรเจกต์สร้างจาก Template เวอร์ชันไหน
-4. **ห้ามแก้ไฟล์ Installer-managed ใน `_bmad/` เพื่อเปลี่ยนชื่อ**: ค่าใน `_bmad/custom/config.toml` ชนะไฟล์เหล่านั้นอยู่แล้วตามหมวด 6.3 ข้อ 3
-5. ชวนผู้ใช้กรอก Quick Facts ที่เหลือใน README และ `.specs/LINKS.md` แล้ว Commit ด้วยข้อความ `chore: init project from project-starter v<version>`
+3. **ห้ามแก้ `.template-version`**: เป็นหลักฐานว่าโปรเจกต์สร้างจาก Template เวอร์ชันไหน
+4. ชวนผู้ใช้กรอก Quick Facts ที่เหลือและ `specs/LINKS.md` (โดยเฉพาะ `LNK-009` GitHub Project และ `LNK-010` SOP กับลูกค้า) แล้ว Commit ด้วยข้อความ `chore: init project from project-starter v<version>`
+5. **ตั้งค่า GitHub**: คำสั่งเหล่านี้แก้ระบบภายนอก Agent ต้องแสดงคำสั่งและรอผู้ใช้ยืนยันก่อนรัน
+   1. `gh auth refresh -s project`
+   2. สร้าง Label ด้วย `gh label create <name> --force`: `kind/intent`, `kind/bug`, `kind/plan`, `status/triage`, `status/accepted`, `status/draft`, `status/approved`
+   3. สร้าง Project: `gh project create --owner <org> --title "<ชื่อโปรเจกต์>"` แล้วเชื่อมกับ Repo ด้วย `gh project link <n> --owner <org> --repo <org>/<repo>` และกรอก URL ลง `LNK-009`
+   4. ใน Settings ของ Project (หน้าเว็บ) เปิด Workflow ในตัว: **Auto-add to project** (Filter `is:issue label:kind/intent,kind/bug,kind/plan`), **Item closed** และ **Pull request merged** ให้ตั้ง Status เป็น Done
+   5. สร้าง `.github/CODEOWNERS` ให้ `specs/` เป็นของ PM และ Tech Lead และเปิด Branch protection บน main: Require pull request, Require review from Code Owners (หมวด 5.2 ข้อ 6)
 
 ---
 
@@ -48,165 +51,158 @@
 
 ---
 
-## 🏗️ 2. Project Architecture & Directory Layout
-
-ระบบนี้ใช้โครงสร้างแบบ **Spec-Driven Multi-App / Monorepo Layout**:
+## 🏗️ 2. Directory Layout
 
 ```text
 .
-├── .specs/               # Single Source of Truth for Requirements & Architecture (Shared ผ่าน PR)
-│   ├── product/          # Gate 0 outputs ที่ Promote จาก BMAD: Brief, PRFAQ, PRD, Epics, research/, ux/
-│   ├── features/         # Feature Specs (FEAT-XXX.md) - Owned by PM / Lead
-│   ├── rfcs/             # Technical Design RFCs (RFC-XXX.md) - Owned by Dev / AI
-│   ├── amendments/       # Change Requests (CR-XXX.md) - Signed-off amendments
-│   ├── writeups/         # Handover docs, Post-mortems, Implementation notes
-│   ├── ROLES.md          # Role Catalog: Role ในโปรเจกต์และหน้าที่ของแต่ละ Role
-│   └── LINKS.md          # External Resources Index: เอกสารนอก Repo (NAS, Drive, Figma, Vault)
-├── .local/               # 🔒 Local-only (gitignored ยกเว้น profile.example.md): profile.md ของเจ้าของเครื่อง
-├── _bmad-output/         # 🔒 Local-only (gitignored): Working memory ของ BMAD ในเครื่องนั้น
-├── .github/              # Issue templates, PR templates, GitHub Actions CI, scripts/ (Governance checks)
-├── .agents/skills/       # BMAD Skills (Gate 0–1 เท่านั้น) - Canonical copy
-├── .claude/              # Claude Code: settings.json, hooks/, agents/, skills -> ../.agents/skills
-├── _bmad/                # BMAD runtime + Team config (Installer-managed ห้ามแก้ด้วยมือ ยกเว้น _bmad/custom/) ไฟล์ *.user.* เป็น Local-only
-├── AGENTS.md             # Master Agent rules (This file) - CLAUDE.md คือ symlink มาที่ไฟล์นี้
-├── tokens.json           # Design Tokens (Colors, Typography, Spacing from Figma)
-├── lefthook.yml          # Git hooks for linting, secret scanning, and type checks
-└── apps/                 # Application Source Code (Added in Phase 2)
-    ├── web/              # Frontend Application (e.g. SvelteKit)
-    └── api/              # Backend Application (e.g. FastAPI)
+├── specs/                    # ต้นฉบับของสิ่งที่ตกลงกัน (แก้ผ่าน PR เท่านั้น)
+│   ├── changes/              # 1 โฟลเดอร์ต่องาน 1 ชิ้น: <เลข Intent issue>-<slug>/spec.md
+│   │   └── _template/        # Template ของ spec.md
+│   ├── product/              # เอกสารระดับโปรเจกต์ (ไม่บังคับ) เช่น Overview, UX guideline, Research
+│   ├── writeups/             # Handover และ Post-mortem
+│   ├── ROLES.md              # Role ในโปรเจกต์และหน้าที่
+│   └── LINKS.md              # สารบัญของที่อยู่นอก Repo (SOP, Drive, Figma, Vault, GitHub Project)
+├── .local/                   # 🔒 Local-only (gitignored ยกเว้น profile.example.md)
+├── .agents/skills/           # Skill ของทีม (ต้นฉบับ): write-intent, write-spec
+├── .claude/                  # Claude Code: settings.json, agents/, rules/, skills -> ../.agents/skills
+├── .github/                  # Issue forms (Intent, Bug, Plan), PR template, CI, scripts/
+├── AGENTS.md                 # ไฟล์นี้ (CLAUDE.md คือ symlink มาที่นี่)
+├── REVIEW.md                 # ขั้นตอน Review PR สำหรับ AI และคน (อ้างกฎจากไฟล์นี้ ไม่มีกฎของตัวเอง)
+├── tokens.json               # Design Tokens
+├── lefthook.yml              # Git hooks
+└── apps/                     # Source code (ติดตั้งตอนตั้งต้นโปรเจกต์)
+    ├── web/
+    └── api/
 ```
 
 ---
 
-## 🚫 3. กฎเหล็กที่ต้องปฏิบัติตาม (Strict Do's & Don'ts)
+## 🚫 3. กฎเหล็ก (Strict Do's & Don'ts)
 
 ### ❌ ข้อห้ามเด็ดขาด (DON'Ts)
-1. **ห้ามเขียนโค้ดโดยไม่ผ่าน Gate 2 (RFC)**: ห้ามสร้าง Database Table ใหม่ หรือ Endpoint ใหม่โดยไม่มีเอกสาร `RFC-XXX.md` ที่ผ่านการ Sign-off รองรับ
-2. **ห้ามลบหรือ Bypass Test เดิม**: หาก Test เดิมพังหลังจากแก้ไขโค้ด ต้องแก้ปัญหาที่ Logic หรืออัปเดต Test ให้สอดคล้องกับ Requirement ใหม่ ห้ามลบทิ้งเพื่อทำให้ CI ผ่าน
-3. **ห้าม Hardcode Secrets/Credentials**: ห้ามใส่ Password, Token, Private Key หรือ URL เชื่อมต่อลงในโค้ด ต้องดึงผ่าน Environment Variables (`.env`) เสมอ
-4. **ห้ามใช้ `any` หรือ `@ts-ignore` / Untyped Python**: ทุกตัวแปรและ Function signature ต้องมี Type Hint ชัดเจน
-5. **ห้ามเพิ่ม External Library สุ่มสี่สุ่มห้า**: อนุญาตให้ใช้เฉพาะ Library ที่ระบุไว้ใน Tech Stack เท่านั้น หากจำเป็นต้องใช้ Library ใหม่ต้องแจ้งให้ Tech Lead อนุมัติใน RFC ก่อน
+1. **ห้ามเพิ่ม Table, Endpoint, Library, External integration หรือแก้ Auth โดยไม่มี Part B (Design) ใน `spec.md` บน main**
+2. **ห้ามลบหรือ Bypass Test เดิม**: Test พังให้แก้ Logic หรืออัปเดต Test ตาม Requirement ใหม่ที่ยอมรับแล้วเท่านั้น ห้ามลบเพื่อให้ CI ผ่าน
+3. **ห้าม Hardcode Secrets/Credentials**: ดึงผ่าน Environment Variables (`.env`) เสมอ
+4. **ห้ามใช้ `any`, `@ts-ignore` หรือ Python ที่ไม่มี Type Hint**
+5. **ห้ามเพิ่ม External Library นอก Tech Stack (หมวด 1)** โดยไม่ระบุใน Areas of Concern ของ `spec.md` และได้ Tech Lead อนุมัติ
 
 ### ✅ สิ่งที่ต้องทำเสมอ (DOs)
-1. **Follow TDD Flow**: เขียน Failing Test ตาม Acceptance Criteria (Given-When-Then BDD) ก่อนเริ่ม Implement โค้ดจริงเสมอ
-2. **Data Validation at Boundaries**: ใช้ Schema Validation (Pydantic / Zod) ตรวจสอบ Input ที่เข้ามาจาก Client หรือ External API เสมอ
-3. **Handle Errors Gracefully**: มี Error Handling ที่ชัดเจน ตอบกลับด้วย Standard Error Response Format
-4. **Use Design Tokens**: ใช้ Class Name และตัวแปรสี/ระยะห่างที่อ้างอิงจาก `tokens.json` เท่านั้น ห้ามกำหนดค่า Arbitrary values (เช่น `style="margin-top: 13px"`)
+1. **TDD**: เขียน Failing Test ตาม AC (Given-When-Then) ก่อน Implement
+2. **Validate ที่ Boundary**: ใช้ Schema Validation (Pydantic / Zod) กับ Input จาก Client และ External API
+3. **Handle Errors**: ตอบกลับด้วย Standard Error Response Format
+4. **Use Design Tokens**: ใช้ค่าจาก `tokens.json` เท่านั้น ห้าม Arbitrary values (เช่น `style="margin-top: 13px"`)
+5. **Bug fix เริ่มจาก Failing Test**: Commit Test ที่ทำให้ Bug ปรากฏก่อน แล้วแก้โค้ดโดยไม่แตะ Test นั้น
+6. **Agent ผิดซ้ำ 2 ครั้ง ให้เพิ่มกฎในไฟล์นี้**: ผ่าน PR ให้ Tech Lead Review และรักษาไฟล์นี้ให้กระชับ เพราะ Agent อ่านทั้งไฟล์ทุก Session
 
 ---
 
-## 🧪 4. Testing & Code Quality Verification Commands
+## 🧪 4. Verification Commands
 
-ก่อนที่ Agent จะสรุปงานหรือส่งมอบ PR ต้องรันคำสั่งตรวจสอบเหล่านี้ใน Local environment และผลลัพธ์ต้องผ่าน 100%:
+ก่อนสรุปงานหรือเปิด PR ต้องรันคำสั่งเหล่านี้และผ่าน 100%:
 
 ```bash
-# 1. ตรวจสอบ Linting & Formatting
-# npm run lint / ruff check .
-
-# 2. ตรวจสอบ Type Safety
-# npm run typecheck / mypy .
-
-# 3. รัน Unit & Integration Tests ทั้งหมด
-# npm run test / pytest
-
-# 4. ทดสอบ Build เพื่อความมั่นใจ
-# npm run build
+# 1. Lint & Format      # npm run lint / ruff check .
+# 2. Type Safety        # npm run typecheck / mypy .
+# 3. Unit & Integration # npm run test / pytest
+# 4. Build              # npm run build
 ```
 
-> เมื่อติดตั้ง `apps/` ใน Phase 2 แล้ว ให้แทนที่คำสั่งด้านบนด้วยคำสั่งจริงของโปรเจกต์
+> เมื่อติดตั้ง `apps/` แล้ว ให้แทนด้วยคำสั่งจริง และเขียนกำกับว่า Output แบบไหนถือว่าผ่าน (เช่น `0 warnings`, `N passed, 0 skipped`) เพื่อให้ Agent ตรวจงานตัวเองได้
+
+* **ตรวจตัวเองก่อนให้คนดู**: รันระหว่างทำงาน ไม่ใช่แค่ตอนจบ และแนบ Output จริงใน PR ห้ามสรุปว่า "ผ่าน" โดยไม่มี Output
+* **Test Fail ให้แก้โค้ด** ห้าม Skip หรือลบ (หมวด 3 ข้อห้ามข้อ 2)
+* **Verifier ก่อนเปิด PR**: รัน Subagent `verifier` (`.claude/agents/verifier.md`) ซึ่งเทียบ Diff กับ Plan issue และ `spec.md` ใน Context ใหม่ แล้วรายงานอย่างเดียว
 
 ---
 
-## 🤖 5. AI Workflow ตาม Gate (BMAD → pstack)
+## 🤖 5. AI-native SDLC Loop
 
-BMAD ใช้เฉพาะ **Gate 0–1** (Requirement) ส่วน **Gate 2 เป็นต้นไป** (Design, Implement, Review) ใช้ pstack เท่านั้น
+**ทุก Stage จบด้วย Artifact ที่มีคนยอมรับแล้ว และ Stage ถัดไปเริ่มจากการอ่าน Artifact นั้น** สายของ Artifact คือ Audit trail ว่าใครขออะไร Agent ทำอะไร และใครยอมรับ มนุษย์ใช้เวลาตรวจ Artifact ไม่ใช่นั่งดู Agent แก้ทีละบรรทัด
 
-| Gate | ผลลัพธ์ | เครื่องมือ |
-| :--- | :--- | :--- |
-| Gate 0: Scope Hardening | `.specs/product/` (Brief / PRD) | `bmad-product-brief`, `bmad-prfaq`, `bmad-deep-recon`, `bmad-brainstorming`, `bmad-forge-idea` → `bmad-prd` |
-| Gate 1: Feature DoR | `.specs/features/FEAT-XXX.md` | `bmad-spec`, `bmad-create-epics-and-stories`, `bmad-ux` → ตรวจด้วย subagent `spec-reviewer` |
-| Gate 2: Technical RFC | `.specs/rfcs/RFC-XXX.md` | `/pstack:architect`, `/pstack:how`, `/pstack:technical-writing` (ใช้ `RFC-template.md`) |
-| Gate 3: Implement & DoD | Code + Tests + PR | `/pstack:poteto-mode implement .specs/rfcs/RFC-XXX.md`, `/pstack:tdd` → Review ด้วย `/pstack:interrogate`, `/pstack:no-comments` |
+| Stage | Artifact | ผู้ยอมรับ (สัญญาณที่ปล่อย Stage ถัดไป) | เครื่องมือ |
+| :--- | :--- | :--- | :--- |
+| 1. Plan | Intent issue `#N` (`kind/intent`) | PM ติด `status/accepted` หรือปิดเป็น Not planned | Skill `write-intent` |
+| 2. Design | `specs/changes/<N>-<slug>/spec.md` | Merge PR: PM Approve Part A และ Tech Lead Approve Part B | Skill `write-spec`, `/pstack:architect`, `/pstack:how` → subagent `spec-reviewer` |
+| 3. Build | Plan issue (`kind/plan`, Sub-issue ของ `#N`) → Code | ผู้อนุมัติติด `status/approved` | Plan mode → `/pstack:poteto-mode`, `/pstack:tdd` |
+| 4. Test | Test + Output ของหมวด 4 ใน PR | Agent ตรวจตัวเอง → subagent `verifier` → CI | `/pstack:tdd`, `verifier` |
+| 5. Deploy | PR ที่ `Closes` Plan issue → Release | มนุษย์ Approve PR ตาม `REVIEW.md` และอนุมัติ Deploy Production | `/pstack:interrogate`, `/pstack:no-comments` |
+| 6. Maintain | `specs/writeups/POSTMORTEM-*.md` | Tech Lead | ทุก Action item ที่แก้ระบบต้องเปิดเป็น Intent หรือ Bug issue ใหม่ แล้ววนกลับ Stage 1 |
 
-* **BMAD เขียนลง `_bmad-output/` ในเครื่องก่อนเสมอ**: เมื่องานเสร็จให้ Promote เข้า `.specs/` ตามหมวด 6.2 Gate จะนับเฉพาะไฟล์ที่อยู่ใน `.specs/` เท่านั้น
-* **Skill ของ pstack ไม่ถูกเรียกอัตโนมัติ**: ต้องพิมพ์ `/pstack:<skill>` เองเสมอ
-* **ลำดับความสำคัญ**: กฎในไฟล์นี้ชนะ Default ของ pstack และ BMAD เสมอ
-* **Always-pause**: หยุดและถามมนุษย์ทุกครั้ง แม้ได้รับ Autonomy เต็มที่ ในกรณี Sign-off ทุก Gate, การเพิ่ม Library ใหม่, การลบหรือแก้ Test เดิม
-* **ห้ามติดตั้ง BMAD skill นอก Gate 0–1 กลับเข้ามา**: CI (`spec-lint.yml`) จะ Fail หากพบ
-* **Model ของ pstack**: ใช้ร่วมกันทั้งทีมที่ `.claude/rules/pstack-models.md` (Session หลัก Opus medium, Subagent ทำงาน Sonnet high, งาน Explore/Verify Haiku) ห้ามมี `~/.claude/rules/pstack-models.md` ในเครื่องซ้อนกัน หากต้องการเปลี่ยนให้แก้ไฟล์ใน Repo ผ่าน PR
+* **Always-pause**: หยุดถามมนุษย์ทุกครั้ง แม้ได้ Autonomy เต็มที่ ในกรณี: การยอมรับ Artifact ทุก Stage (Label `status/accepted` / `status/approved`, Approve หรือ Merge PR, Status `BASELINED`), Deploy Production, เพิ่ม Library ใหม่, ลบหรือแก้ Test เดิม
+* **งานกับลูกค้าอยู่นอก Repo**: การตกลง Scope, ตรวจรับ (UAT), Go-Live และค่าใช้จ่ายของ Change เป็นไปตาม SOP (`LNK-010`) Repo เก็บแค่ผลที่มีผลต่องาน คือ Status `BASELINED` ใน `spec.md` พร้อมวันที่และ `LNK` ของเอกสารที่ตกลง
+* **Skill ของ pstack ไม่ถูกเรียกอัตโนมัติ**: ต้องพิมพ์ `/pstack:<skill>` เอง Model ของ pstack ใช้ร่วมกันทั้งทีมที่ `.claude/rules/pstack-models.md` ห้ามมี `~/.claude/rules/pstack-models.md` ซ้อน
+* **ลำดับความสำคัญ**: กฎในไฟล์นี้ชนะ Default ของ Skill และ Plugin ทุกตัว
+
+### 5.1 Plan: Intent issue
+
+1. ความต้องการทุกเรื่อง (ไอเดีย, คำขอลูกค้า, Change, Incident) เริ่มที่ Intent issue จากฟอร์ม `.github/ISSUE_TEMPLATE/01_intent.yml` เขียนด้วยคำของคนที่ขอ ยังไม่ใส่วิธีทำ
+2. **Change แทน CR เดิม**: การเปลี่ยนสิ่งที่มี `spec.md` แล้ว ให้เปิด Intent ประเภท Change และกรอก `Amends` ถ้า spec นั้น `BASELINED` ต้องตกลงกับลูกค้าตาม SOP ก่อน PM ติด `status/accepted`
+3. **Bug vs Change**: ระบบไม่ทำตาม AC ใน `spec.md` คือ Bug (ฟอร์ม `02_bug_report.yml` แล้วไป Plan issue ได้เลย) ถ้าต้องการสิ่งที่ AC ไม่ได้ระบุ คือ Change
+
+### 5.2 Design: `spec.md`
+
+1. **ที่อยู่**: `specs/changes/<N>-<slug>/spec.md` โดย `N` คือเลข Intent issue และ `slug` เป็นภาษาอังกฤษตัวเล็ก 2–5 คำคั่นด้วย `-` บอกผลลัพธ์ ห้ามเปลี่ยนชื่อโฟลเดอร์หลัง Merge
+2. **เนื้อหา**: คัดลอกจาก `specs/changes/_template/` Part A คือ Requirements และ AC ส่วน Part B คือ Design (ต้องมีตามหมวด 3 ข้อห้ามข้อ 1 นอกนั้นใส่ `N/A: <เหตุผล>`) และระบุ Areas of Concern ให้ชัด
+3. **การยอมรับคือการ Merge PR** (Branch `spec/<N>-<slug>`) หลัง `spec-reviewer` ได้ผล `READY` ไม่ต้องเซ็นชื่อในไฟล์
+4. **Status**: `ACCEPTED` (อยู่บน main) → `BASELINED` (PM ตั้งเมื่อตกลงกับลูกค้าแล้ว) → `DONE` หรือ `CANCELLED` PR ที่ตั้ง `DONE` (PR สุดท้ายของงาน) ต้องมี `Closes #<เลข Intent>` ด้วย เพราะ GitHub ไม่ปิด Issue แม่ให้เองเมื่อ Sub-issue ปิดครบ ส่วน `CANCELLED` ให้ PM ปิด Intent issue เป็น Not planned
+5. **spec บน main คือต้นฉบับ**: แก้ผ่าน PR เท่านั้น ถ้าแก้ Part A ของ spec ที่ `BASELINED` ต้องอ้าง Intent ประเภท Change ที่ `status/accepted` แล้ว และเพิ่มแถวใน Change Log
+6. **ล็อกด้วย CODEOWNERS**: ตอน Init ให้สร้าง `.github/CODEOWNERS` กำหนด PM และ Tech Lead เป็นเจ้าของ `specs/` แล้วเปิด Branch protection บน main ให้ต้องมี Code owner review ถ้ายังไม่ได้ตั้ง การล็อก `BASELINED` จะเป็นแค่ข้อตกลงในทีม ระบบไม่ได้บังคับ
+
+### 5.3 Build: Plan issue ใน GitHub Project (แทน `plan.md`)
+
+Playbook ให้ Commit แผนเป็น `plan.md` แต่โปรเจกต์นี้ใช้ **Plan issue ใน GitHub Project** (`LNK-009`) เป็นต้นฉบับของแผนและสถานะงาน **ห้ามสร้าง `plan.md` ใน Repo** (CI ตรวจ)
+
+1. **ไม่มี Plan issue ที่ `status/approved` ห้าม Implement**: ใช้กับงานที่แก้ `apps/` 1 Plan issue ต่อ 1 PR โดย spec เดียวแตกได้หลาย Plan issue ถ้างานแก้ไฟล์ไม่ซ้อนกัน (ทำขนานคนละ Git worktree ได้) งาน Chore ที่ไม่เปลี่ยน AC (ตั้งต้น `apps/`, อัปเดต Dependency, Refactor) ยังต้องมี Plan issue แต่ใส่ Intent และ Spec เป็น `N/A: <เหตุผล>` ได้ ส่วน Library ใหม่ยังต้องผ่าน Tech Lead ตามหมวด 3
+2. **วิธีร่าง**: เริ่ม Session แบบอ่านอย่างเดียว (Plan mode) ป้อน `spec.md` ให้ Agent ร่างตามหัวข้อของ `.github/ISSUE_TEMPLATE/03_implementation_plan.yml` แล้วซักแผน (อะไรอาจพัง, ขั้นไหนเสี่ยงที่สุด, ทางเลือกไหนที่ไม่เลือกเพราะอะไร) จนคนที่ไม่เห็นบทสนทนาอ่านแล้ว Implement ได้
+3. **สร้างและอนุมัติ**: Agent สร้าง Issue เมื่อผู้ใช้สั่ง (`gh issue create --label kind/plan --label status/draft`) แล้วผูกเป็น Sub-issue ของ Intent หรือ Bug issue ผ่านหน้าเว็บ (Add sub-issue) หรือ `gh api graphql -f query='mutation($p:ID!,$c:ID!){addSubIssue(input:{issueId:$p,subIssueId:$c}){issue{number}}}' -f p=<id ของแม่> -f c=<id ของ Plan>` (หา id ด้วย `gh issue view <N> --json id`) เพราะ `gh issue` ยังไม่มี Flag สำหรับ Sub-issue จากนั้นผู้อนุมัติเปลี่ยน Label เป็น `status/approved` เอง งานทั่วไป Dev อนุมัติ งานเสี่ยง (Schema, Auth, Payment, Migration) Tech Lead อนุมัติ Agent ห้ามเปลี่ยน Label นี้
+4. **อ่านแผนจาก Issue ทุกครั้งที่เริ่ม Session**: `gh issue view <N> --comments` ห้ามใช้ความจำของเครื่องมือแทน
+5. **ทำนอกแผนต้องแก้ Issue ก่อน Push**: แก้ Body (Files that change, Order of work) และ Comment เหตุผล ติ๊ก Task list ตามความคืบหน้าจริง
+6. **Linkage**: Branch `feat/<plan N>-<slug>` หรือ `fix/<plan N>-<slug>` และ PR ต้องมี `Closes #<plan N>`
+7. **สถานะอยู่ใน Project**: Field `Status` (Todo → In Progress → In Review → Done) ใช้ Workflow ในตัวของ GitHub Projects ไม่ต้องเพิ่ม GitHub Action
+
+### 5.4 Review & Verification
+
+1. ก่อนเปิด PR ให้รันคำสั่งหมวด 4 และ Subagent `verifier` แล้วแนบผลใน PR
+2. AI Reviewer และคน Review ตาม `REVIEW.md` เหมือนกัน
+3. **AI ไม่ Approve และไม่ Block เอง**: Finding เป็นข้อมูลให้คนตัดสินใจ การ Approve ทำโดยมนุษย์ผ่าน PR เท่านั้น
+4. Finding ที่เจอซ้ำให้แปลงเป็นกฎในไฟล์นี้ (หมวด 3 ข้อ 6) หรือเป็น Check ใน `lefthook.yml` / CI ถ้าต้องบังคับแบบไม่มีข้อยกเว้น
 
 ---
 
-## 🗂️ 6. Local vs Shared State (BMAD Output & Settings)
+## 🗂️ 6. Local vs Shared State
 
-หลักการ: **สิ่งที่ทีมต้องใช้ร่วมกันอยู่ใน Git ส่วนสิ่งที่เป็นของคนใดคนหนึ่งอยู่ในเครื่องของคนนั้นเท่านั้น** (`.gitignore`, `lefthook` และ CI ตรวจด้วย `.github/scripts/check-workspace.sh`)
+หลักการ: **สิ่งที่ทีมใช้ร่วมกันอยู่ใน Git หรือ GitHub ส่วนของส่วนตัวอยู่ในเครื่องของคนนั้นเท่านั้น** (`.gitignore`, `lefthook` และ CI ตรวจด้วย `.github/scripts/check-workspace.sh`)
 
-| ประเภท | ตำแหน่ง | Commit? |
+| ประเภท | ตำแหน่ง | ใช้ร่วมกัน? |
 | :--- | :--- | :--- |
-| เอกสารที่ทีมยึดถือ | `.specs/` | ✅ ผ่าน PR |
-| BMAD install (skills, scripts, manifest) | `.agents/skills/`, `_bmad/` | ✅ ทั้งทีมใช้ Version เดียวกัน |
-| BMAD team config | `_bmad/config.toml`, `_bmad/custom/config.toml`, `_bmad/custom/<skill>.toml` | ✅ |
-| BMAD output, memlog, draft | `_bmad-output/` | ❌ |
-| BMAD personal config | `_bmad/**/*.user.toml`, `_bmad/**/*.user.yaml` | ❌ |
+| spec, writeups, ROLES, LINKS | `specs/` | ✅ ผ่าน PR |
+| Intent, Bug, Plan และสถานะงาน | GitHub Issues + Project (`LNK-009`) | ✅ |
+| Skill, Subagent, Rule ของทีม | `.agents/skills/`, `.claude/agents/`, `.claude/rules/` | ✅ ผ่าน PR |
 | Profile และ Path mapping | `.local/` (ยกเว้น `profile.example.md`) | ❌ |
+| ค่าส่วนตัวของเครื่องมือ | `.claude/settings.local.json`, `CLAUDE.local.md` | ❌ |
 
-### 6.1 `_bmad-output/` คือ Local Working Memory
-
-1. BMAD เขียน Output ทั้งหมดลง `_bmad-output/` (ตั้งค่าไว้ใน `_bmad/config.toml`) โฟลเดอร์นี้ไม่ถูก Commit เนื้อหาในเครื่องแต่ละคนจึงไม่เหมือนกัน
-2. **ห้ามลิงก์ไป `_bmad-output/` หรือ `.local/` จากไฟล์ที่ Commit**: คนอื่นในทีมไม่มีไฟล์เหล่านี้ ลิงก์ Markdown จาก `.specs/` หรือ `apps/` ที่ชี้ไปตรงนั้นจะทำให้ CI fail
-3. **Input ของ BMAD ให้ดูที่ `.specs/` ก่อน**: ถ้า BMAD skill หา Input (Brief, PRD, FEAT) ไม่เจอใน `_bmad-output/` หรือฉบับที่เจอเก่ากว่าใน `.specs/` ให้ใช้ฉบับใน `.specs/` ห้าม Generate ใหม่มาแทนที่ (`project_knowledge` ชี้ไปที่ `.specs/` แล้วใน `_bmad/custom/config.toml`)
-4. **`_bmad-output/` ไม่มี Backup**: งานที่อยากให้คนอื่นเห็นระหว่างทาง หรือกลัวหาย ให้ Promote เข้า `.specs/` ในสถานะ `DRAFT` ได้เลย
-
-### 6.2 Promote เข้า `.specs/` เมื่องานเสร็จ
-
-งานถือว่า **"เสร็จ"** เมื่อ BMAD workflow ผ่านขั้น Validate ของตัวเองแล้ว และพร้อมให้ทีม Review ตาม Gate
-
-| Output จาก BMAD | ปลายทางใน `.specs/` |
-| :--- | :--- |
-| `bmad-product-brief` | `.specs/product/BRIEF.md` |
-| `bmad-prfaq` | `.specs/product/PRFAQ.md` |
-| `bmad-prd` | `.specs/product/PRD.md` |
-| `bmad-deep-recon` | `.specs/product/research/RESEARCH-<slug>.md` (เฉพาะ Summary ที่มี Citation ไม่ต้องเอา Raw report) |
-| `bmad-create-epics-and-stories` | Epic → `.specs/product/EPICS.md` และ Story ที่จะเข้า Gate 1 → `.specs/features/FEAT-XXX-<slug>.md` |
-| `bmad-spec` | `.specs/features/FEAT-XXX-<slug>.md` แล้วตรวจด้วย `spec-reviewer` |
-| `bmad-ux` | `.specs/product/ux/UX-<slug>.md` ส่วน Design Token ให้ใส่ใน `tokens.json` |
-| `bmad-brainstorming`, `bmad-forge-idea`, `bmad-party-mode`, memlog | ไม่ Promote ให้สรุปเฉพาะ Decision ที่มีผลลงในเอกสารปลายทาง |
-
-กฎการ Promote:
-
-1. **แปลงให้เข้ากับ Template ห้ามคัดลอกตรงๆ**: ใช้ Template ใน `.specs/` (เช่น `FEAT-template.md`) ลบ Metadata ภายในของ BMAD และลิงก์ไป `_bmad-output/` แล้วกรอก Status ให้ตรงกับสถานะจริง
-2. **Promote ผ่าน PR เสมอ** และระบุใน PR description ว่าได้มาจาก BMAD skill ตัวไหน
-3. **เมื่อ Promote แล้ว ต้นฉบับคือ `.specs/`**: แก้ต่อที่ `.specs/` เท่านั้น ถ้าเอกสาร Sign-off แล้วต้องทำ `CR-XXX.md` ห้าม Generate ใหม่จาก `_bmad-output/` แล้ววางทับ
-
-### 6.3 BMAD Settings: แยกค่าของทีมกับค่าของแต่ละคน
-
-1. **ค่าของทีม (Commit)**: `project_name`, `document_output_language`, `output_folder`, Path ของ Module และ Override ของ Agent/Skill ให้แก้ที่ `_bmad/custom/config.toml` หรือ `_bmad/custom/<skill>.toml`
-2. **ค่าส่วนตัว (ไม่ Commit)**: `user_name`, `communication_language` และ `user_skill_level` ให้ใช้ `.local/profile.md` เป็นแหล่งข้อมูลหลัก ค่าอื่นที่เฉพาะกับ BMAD ให้ใส่ใน `_bmad/custom/config.user.toml` หรือ `_bmad/custom/<skill>.user.toml`
-3. **ค่าใน Profile และ `_bmad/custom/` ชนะไฟล์ Installer เสมอ**: ค่าส่วนตัวใน `.local/profile.md` และค่าของทีมใน `_bmad/custom/config.toml` ใช้แทนค่าเดียวกันในไฟล์ Installer-managed ทุกไฟล์ (`_bmad/config.toml`, `_bmad/*/config.yaml`) BMAD skill บางตัวอ่าน `_bmad/bmm/config.yaml` ตรงๆ ไฟล์นั้นยังมีค่าที่ Installer เขียนไว้ตอนสร้าง Template เช่น `user_name: IMPS` และ `project_name: project-starter` ห้ามนำค่าเหล่านี้ไปใช้
-4. **ค่าส่วนตัวห้ามทับค่าของทีม**: ห้ามตั้ง `document_output_language`, `output_folder` หรือ Path ของ Module ในไฟล์ส่วนตัว เพราะเอกสารที่ Promote ต้องเป็นภาษาและโครงสร้างเดียวกันทั้งทีม
-5. **BMAD install ใช้ร่วมกัน**: ห้าม gitignore `_bmad/` หรือ `.agents/skills/` ทั้งโฟลเดอร์ ทุกคนต้องใช้ BMAD Version เดียวกัน และ CI ต้องตรวจ Allowlist ของ Gate 0–1 ได้ การติดตั้งใหม่หรืออัปเกรด BMAD ให้ทำผ่าน PR
+* **ห้ามลิงก์ไป `.local/` จากไฟล์ที่ Commit**: คนอื่นไม่มีไฟล์นี้ (CI ตรวจ)
+* **Draft อยู่ใน Branch หรือ PR**: งานที่อยากให้คนอื่นเห็นระหว่างทางให้เปิด Draft PR
 
 ---
 
-## 🔗 7. External Resources (`.specs/LINKS.md`)
+## 🔗 7. External Resources (`specs/LINKS.md`)
 
-1. เอกสารหรือทรัพยากรที่อยู่นอก Repo (NAS, Google Drive, Figma, Cloud Storage, Vault, เอกสารกระดาษ) ต้องมีแถวใน `.specs/LINKS.md`
-2. ในเอกสารของ `.specs/` ให้อ้างถึงด้วย `LNK-XXX` แทนการใส่ URL ตรง เมื่อย้ายที่เก็บจะได้แก้ที่เดียว
-3. ถ้าผู้ใช้พูดถึงที่เก็บเอกสารที่ยังไม่มีใน `LINKS.md` ให้ Agent เสนอเพิ่มแถวโดยใช้ ID ถัดไป
-4. ห้ามใส่ Secret ใน `LINKS.md` (หมวด 3 ข้อห้ามข้อ 3) ถ้าเป็น Credential ให้ระบุแค่ชื่อ Item ใน Vault
-5. **ห้ามเดาว่าเข้าถึงที่เก็บภายนอกได้**: ถ้าเปิด Location ไม่ได้ ให้ดู Path Mapping ใน `.local/profile.md` หรือขอให้ผู้ใช้ส่งเนื้อหามาให้ ห้ามแต่งเนื้อหาของเอกสารที่ไม่ได้อ่าน
+1. ของที่อยู่นอก Repo (SOP, NAS, Google Drive, Figma, Cloud Storage, Vault, GitHub Project, เอกสารกระดาษ) ต้องมีแถวใน `specs/LINKS.md`
+2. ในเอกสารของ `specs/` ให้อ้างด้วย `LNK-XXX` แทน URL ตรง
+3. ถ้าผู้ใช้พูดถึงที่เก็บที่ยังไม่มีใน `LINKS.md` ให้เสนอเพิ่มแถวด้วย ID ถัดไป
+4. ห้ามใส่ Secret ใน `LINKS.md` ถ้าเป็น Credential ให้ระบุแค่ชื่อ Item ใน Vault
+5. **ห้ามเดาว่าเข้าถึงที่เก็บภายนอกได้**: ถ้าเปิดไม่ได้ ให้ดู Path Mapping ใน `.local/profile.md` หรือขอเนื้อหาจากผู้ใช้ ห้ามแต่งเนื้อหาของเอกสารที่ไม่ได้อ่าน
 
 ---
 
 ## 🔁 8. Tool & Model Agnostic Rules
 
-กฎและสถานะของโปรเจกต์ต้องไม่ผูกกับเครื่องมือหรือโมเดลตัวใดตัวหนึ่ง เพื่อให้สลับระหว่าง Claude Code, Codex, Cursor, Gemini หรือเครื่องมืออื่นได้โดยไม่เสียบริบท
-
-1. **กฎอยู่ที่ `AGENTS.md` ที่เดียว**: Entry file ของเครื่องมืออื่น (เช่น `CLAUDE.md`, `GEMINI.md`) ต้องเป็น symlink มาที่ `AGENTS.md` ห้ามคัดลอก (CI ตรวจให้) โฟลเดอร์ของเครื่องมือ (`.claude/`, `.cursor/`, `.codex/`) เก็บได้เฉพาะการตั้งค่าของเครื่องมือ เช่น Permission, Hook, Plugin ห้ามมีกฎของโปรเจกต์ที่ไม่อยู่ใน `AGENTS.md`
-2. **Skill อยู่ที่ `.agents/skills/` ที่เดียว**: ถ้าเครื่องมือต้องการ Path ของตัวเอง ให้ทำ symlink มาที่นี่ (แบบเดียวกับ `.claude/skills`)
-3. **สถานะต้องอยู่ในไฟล์ ไม่ใช่ใน Memory ของเครื่องมือ**: Role, ค่าส่วนตัว, Draft และ Decision ต้องอยู่ในไฟล์ (`.local/`, `_bmad-output/`, `.specs/`) Memory ของเครื่องมือ (เช่น Claude memory หรือ Cursor memories) ใช้ช่วยจำได้ แต่ห้ามเป็นที่เก็บเพียงแห่งเดียว ถ้าข้อมูลขัดกัน ให้เชื่อไฟล์
-4. **บังคับกฎด้วย Git hook และ CI**: Guard ที่สำคัญต้องมีใน `lefthook.yml` หรือ `.github/` ก่อน Hook ของเครื่องมือ (เช่น `.claude/hooks/`) เป็นแค่ตัวเตือนล่วงหน้าที่เพิ่มเข้ามา
-5. **Gate วัดที่ Output ไม่ได้วัดที่เครื่องมือ**: ชื่อ Skill ในไฟล์นี้เป็นชื่อกลาง ส่วนวิธีเรียกขึ้นกับแต่ละเครื่องมือ ถ้าเครื่องมือที่ใช้อยู่เรียก pstack หรือ BMAD skill ไม่ได้ ให้ทำตาม Template และ Checklist ของ Gate นั้นเอง Output ต้องผ่านเกณฑ์เดียวกัน
-6. **Subagent คือ Prompt**: ถ้าเครื่องมือไม่รองรับ Subagent ให้อ่านไฟล์ใน `.claude/agents/` (เช่น `spec-reviewer.md`) แล้วทำตาม Checklist ในไฟล์นั้นเอง
-7. **Model**: `.claude/rules/pstack-models.md` ใช้กับ pstack เท่านั้น เครื่องมืออื่นเลือกโมเดลได้อิสระ แต่ Output ต้องผ่าน Gate เดียวกัน
-8. **ก่อนสลับเครื่องมือกลางงาน**: บันทึกสถานะลงไฟล์ก่อน (เช่น memlog ใน `_bmad-output/` หรือ WIP commit) เพื่อให้เครื่องมือใหม่อ่านต่อจากไฟล์ได้
+1. **กฎอยู่ที่ `AGENTS.md` ที่เดียว**: Entry file ของเครื่องมืออื่น (`CLAUDE.md`, `GEMINI.md`) ต้องเป็น symlink มาที่นี่ (CI ตรวจ) โฟลเดอร์ของเครื่องมือ (`.claude/`, `.cursor/`, `.codex/`) เก็บได้เฉพาะการตั้งค่า เช่น Permission, Hook, Plugin
+2. **Skill อยู่ที่ `.agents/skills/` ที่เดียว**: เครื่องมือที่ต้องการ Path ของตัวเองให้ symlink มาที่นี่ (แบบ `.claude/skills`)
+3. **สถานะอยู่ในไฟล์หรือ GitHub ไม่ใช่ Memory ของเครื่องมือ**: Role และค่าส่วนตัวอยู่ใน `.local/` สิ่งที่ตกลงอยู่ใน `specs/` ส่วน Intent, แผน และสถานะงานอยู่ใน GitHub Issues ซึ่งทุกเครื่องมืออ่านได้ผ่าน `gh` Memory ของเครื่องมือใช้ช่วยจำได้ แต่ถ้าขัดกัน ให้เชื่อไฟล์และ Issue
+4. **บังคับกฎด้วย Git hook และ CI**: Guard ที่สำคัญต้องอยู่ใน `lefthook.yml` หรือ `.github/` Hook ของเครื่องมือเป็นแค่ตัวเตือนเพิ่ม
+5. **Stage วัดที่ Artifact ไม่ได้วัดที่เครื่องมือ**: ถ้าเครื่องมือเรียก Skill หรือ pstack ไม่ได้ ให้อ่าน `SKILL.md` หรือ Template แล้วทำตามเอง Artifact ต้องผ่านเกณฑ์เดียวกัน
+6. **Subagent คือ Prompt**: ถ้าเครื่องมือไม่รองรับ Subagent ให้อ่านไฟล์ใน `.claude/agents/` (`spec-reviewer.md`, `verifier.md`) แล้วทำตามเอง
+7. **Model**: `.claude/rules/pstack-models.md` ใช้กับ pstack เท่านั้น เครื่องมืออื่นเลือกโมเดลได้อิสระ
+8. **ก่อนสลับเครื่องมือกลางงาน**: ทำ WIP commit และ Comment ความคืบหน้าใน Plan issue เพื่อให้เครื่องมือใหม่อ่านต่อได้

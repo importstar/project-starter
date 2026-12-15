@@ -1,0 +1,33 @@
+name: "🐛 [BUG] Bug Report"
+description: "ระบบทำงานไม่ตรงกับ Acceptance Criteria ใน spec.md ถ้า AC ไม่ได้ระบุพฤติกรรมนั้น ให้เปิด Intent ประเภท Change แทน"
+title: "[BUG] <สรุปอาการ>"
+labels: ["kind/bug", "status/triage"]
+body:
+  - type: input
+    id: spec
+    attributes:
+      label: "Spec และ AC ที่ไม่ผ่าน"
+      placeholder: "specs/changes/12-order-history-filter/spec.md · Scenario 2"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "Expected vs Actual"
+      placeholder: "ตาม AC Scenario 2 ต้องแสดงข้อความ Error แต่หน้าจอค้างที่ Loading"
+    validations:
+      required: true
+  - type: textarea
+    id: steps_to_reproduce
+    attributes:
+      label: "Steps to Reproduce"
+      placeholder: "1. เข้าสู่หน้า...\n2. กดปุ่ม...\n3. พบว่า..."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Evidence"
+      description: "Log, Screenshot หรือ Request ID (ห้ามใส่ Secret หรือข้อมูลส่วนบุคคล)"
+    validations:
+      required: false

@@ -54,8 +54,5 @@ tmp/
 CLAUDE.local.md
 
 # Local-only state ของแต่ละเครื่อง (ห้าม commit — ดู AGENTS.md หมวด 6)
-_bmad-output/
 .local/*
 !.local/profile.example.md
-_bmad/**/*.user.toml
-_bmad/**/*.user.yaml

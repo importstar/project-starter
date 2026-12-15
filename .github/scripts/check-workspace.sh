@@ -5,9 +5,7 @@ set -euo pipefail
 
 fail=0
 
-local_only=$(git ls-files \
-  | grep -E '^(_bmad-output/|\.local/|_bmad/(.*/)?[^/]+\.user\.(toml|ya?ml)$)' \
-  | grep -vxF '.local/profile.example.md' || true)
+local_only=$(git ls-files | grep -E '^\.local/' | grep -vxF '.local/profile.example.md' || true)
 if [ -n "$local_only" ]; then
   while IFS= read -r f; do
     echo "::error file=$f::$f เป็นไฟล์ Local-only ห้าม commit ให้รัน: git rm --cached \"$f\""
@@ -15,10 +13,10 @@ if [ -n "$local_only" ]; then
   fail=1
 fi
 
-dangling=$(git grep -nE '\]\([^)]*(_bmad-output|\.local)/' -- .specs apps || true)
+dangling=$(git grep -nE '\]\([^)]*\.local/' -- specs apps || true)
 if [ -n "$dangling" ]; then
   while IFS= read -r hit; do
-    echo "::error::${hit%%:*} ลิงก์ไปไฟล์ Local-only ที่คนอื่นไม่มี ให้ Promote เนื้อหาเข้า .specs/ แล้วลิงก์ไปที่นั่นแทน (${hit})"
+    echo "::error::${hit%%:*} ลิงก์ไปไฟล์ Local-only ที่คนอื่นไม่มี (${hit})"
   done <<< "$dangling"
   fail=1
 fi
@@ -31,5 +29,10 @@ for entry in CLAUDE.md GEMINI.md; do
     fi
   fi
 done
+
+if [ -e .claude/skills ] && [ "$(readlink .claude/skills || true)" != "../.agents/skills" ]; then
+  echo "::error::.claude/skills ต้องเป็น symlink ไปที่ ../.agents/skills (Skill อยู่ที่ .agents/skills/ ที่เดียว)"
+  fail=1
+fi
 
 exit $fail
