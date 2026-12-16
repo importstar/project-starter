@@ -303,7 +303,7 @@ TL ต้องประเมินผลกระทบก่อนที่ A
 | Deploy ขึ้น Production environment | – | TL ผ่าน Jenkins ถ้า TL เขียนโค้ดชุดนั้นเอง ให้ Lead อีกคนอนุมัติ |
 
 * **ไม่ใช้ Branch protection ของ GitHub**: ใช้ Jenkins เป็นด่านแทน (หมวด 9) การ Merge จึงยังอาศัยข้อตกลงในทีม แต่การ Deploy จะถูกหยุดถ้า Commit ไม่ได้มาจาก PR ที่ผ่านการอนุมัติ
-* **เข้า main ผ่าน PR เท่านั้น**: ห้าม Push ตรงเข้า main หรือ master ทั้งคนและ Agent lefthook `pre-push` บล็อกในเครื่อง (หมวด 13.4) และ Hook ของ Claude Code ปฏิเสธคำสั่ง (หมวด 13.5)
+* **เข้า main ผ่าน PR เท่านั้น**: ห้าม Push ตรงเข้า main หรือ master ทั้งคนและ Agent lefthook `pre-push` บล็อกในเครื่อง (หมวด 13.4) และ Hook ของ Claude Code ปฏิเสธคำสั่ง (หมวด 13.5) ยกเว้น Push ครั้งแรกของ repo ที่เพิ่งสร้างด้วย CLI ซึ่งคนต้องรันเอง (หมวด 13.1)
 * **AI Agent ไม่อนุมัติแทนคน**: Agent หยุดถามคนทุกครั้งก่อน Approve หรือ Merge PR ทุกชนิด, Deploy ขึ้น Production environment, ปรับ Risk ลง, เพิ่ม Library ใหม่ และลบหรือแก้ Test เดิม (`AGENTS.md` หมวด 5.5) โดยถามเป็นคำถามพร้อมตัวเลือก แล้วทำตามที่ผู้ใช้เลือกเท่านั้น ถ้าถูก Hook ปฏิเสธก็ต้องถามแบบเดียวกัน ไม่หยุดเงียบ
 
 ---
@@ -311,8 +311,17 @@ TL ต้องประเมินผลกระทบก่อนที่ A
 ## 13. 🚀 เริ่มต้นใช้งาน
 
 ### 13.1 เริ่มโปรเจกต์ใหม่จาก Template (ทำครั้งเดียวหลังจบ Phase 1 โดย PM หรือ TL)
-1. สร้าง repo ใหม่จาก `importstar/project-starter` (Use this template)
-2. เปิดด้วย AI tool ตัวไหนก็ได้ Agent จะตรวจเจอว่าโปรเจกต์ยังไม่ได้ Init แล้วพาตั้งชื่อโปรเจกต์ กรอกแถว **Template** จาก `.template-version` และทำ Checklist ในหมวด 13.2 (`AGENTS.md` หมวด 0.2)
+1. สร้างโปรเจกต์ด้วย CLI (ต้องมี [Bun](https://bun.sh) 1.2.23 ขึ้นไป และ `git` ไม่ต้องมี Node) ซึ่งถามชื่อโปรเจกต์และชื่อโฟลเดอร์ กรอกแถว **Template** แล้วสร้าง Commit แรกให้:
+
+   ```bash
+   bunx @importstar/project-starter
+   # หรือไม่ให้ถาม
+   bunx @importstar/project-starter my-app --name "ชื่อโปรเจกต์" --yes
+   ```
+
+   จากนั้นสร้าง repo บน GitHub และ Push ครั้งแรกด้วยคำสั่งที่ CLI แสดง **ก่อน** รัน `lefthook install` และให้คนรันเองใน Terminal เพราะ lefthook และ Hook ของ Claude Code ห้าม Push เข้า main นี่เป็นกรณีเดียวที่ Push เข้า main ได้โดยไม่ผ่าน PR
+   > ทางสำรองถ้าใช้ CLI ไม่ได้: กด **Use this template** ที่ `importstar/project-starter` แล้ว Agent จะช่วยตั้งชื่อ กรอกแถว **Template** และลบ `cli/` กับ `.github/workflows/cli.yml` ที่ติดมา (PR นี้ต้องมีบรรทัด `CR:` เพราะ CI นับเป็นการลบ Test เดิม)
+2. เปิดด้วย AI tool ตัวไหนก็ได้ Agent จะตรวจเจอว่าโปรเจกต์ยัง Init ไม่ครบ แล้วพาทำขั้นที่เหลือและ Checklist ในหมวด 13.2 (`AGENTS.md` หมวด 0.2)
 3. ห้ามแก้ `.template-version` ไฟล์นี้บอกว่าโปรเจกต์สร้างจาก Template เวอร์ชันไหน
 4. กรอก Quick Facts ให้ครบ (รวมรอบ UAT) และกรอก `LNK-001` (TOR), `LNK-009` (GitHub Project), `LNK-010` (SOP) และ `LNK-011` (Jenkins) ใน `docs/LINKS.md`
 
@@ -356,7 +365,7 @@ rm -rf apps/api/.git
 1. เปิดโปรเจกต์ด้วย AI tool ที่ใช้อยู่ (Claude Code, Codex, Cursor ฯลฯ) ทุกตัวอ่านกฎจาก `AGENTS.md`
 2. Agent จะเสนอรายการ Role จาก [`docs/ROLES.md`](docs/ROLES.md) ให้เลือก (เลือกได้หลาย Role) แล้วบันทึกลง `.local/profile.md` ซึ่งไม่ถูก commit
    > ถ้าจะสร้างเองก็ได้: `cp .local/profile.example.md .local/profile.md` แล้วกรอกค่า
-3. ติดตั้ง Git hooks: `lefthook install` (ตรวจ Secret และโครงสร้างตอน Commit และห้าม Push ตรงเข้า main ตอน Push)
+3. ติดตั้ง Git hooks: `lefthook install` ถ้าเพิ่งสร้างโปรเจกต์ด้วย CLI ให้ Push ครั้งแรกก่อน (หมวด 13.1) (ตรวจ Secret และโครงสร้างตอน Commit และห้าม Push ตรงเข้า main ตอน Push)
 4. Login GitHub CLI ให้ Agent อ่าน Issue ได้: `gh auth login` แล้ว `gh auth refresh -s project`
 
 ### 13.5 สำหรับผู้ใช้ Claude Code
