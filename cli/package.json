@@ -28,10 +28,10 @@
     "dist"
   ],
   "engines": {
-    "node": ">=22"
+    "bun": ">=1.2.23"
   },
   "scripts": {
-    "prepack": "npm run build",
+    "prepack": "bun run build",
     "build": "vite build",
     "test": "vitest run",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

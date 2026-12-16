@@ -11,7 +11,7 @@ process.on('SIGINT', () => {
 	controller.abort();
 });
 
-// template.json is written next to main.js by `npm run build`
+// template.json is written next to main.js by `bun run build`
 const templateFile = join(dirname(fileURLToPath(import.meta.url)), 'template.json');
 
 const code = await run({

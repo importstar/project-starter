@@ -45,19 +45,21 @@ export default defineConfig({
 		resolve: { conditions, externalConditions: conditions }
 	},
 	build: {
+		// `ssr` means a server build that keeps node:* imports external; Bun implements them
 		ssr: 'src/main.ts',
-		target: 'node22',
+		target: 'es2023',
 		outDir: 'dist',
 		emptyOutDir: true,
 		minify: false,
 		rollupOptions: {
 			output: {
 				entryFileNames: 'main.js',
-				banner: '#!/usr/bin/env node'
+				banner: '#!/usr/bin/env bun'
 			}
 		}
 	},
 	test: {
+		// Vitest's name for a server-side environment (no DOM). The run itself is on Bun, see runtime.test.ts
 		environment: 'node',
 		include: ['src/**/*.test.ts', 'scripts/**/*.test.ts']
 	}

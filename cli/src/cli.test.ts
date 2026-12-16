@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -239,5 +240,58 @@ describe('run: --yes', () => {
 		expect(h.stdout().indexOf('กำลังสร้างไฟล์')).toBeLessThan(
 			h.stdout().indexOf('สร้างโปรเจกต์เสร็จแล้ว')
 		);
+	});
+});
+
+describe('run: a closed stdout or stderr', () => {
+	/** What Bun does when the reader of a pipe has gone away: write() throws EPIPE */
+	const epipe = (): never => {
+		throw Object.assign(new Error('EPIPE: broken pipe, write'), { code: 'EPIPE' });
+	};
+	const yesArgs = ['my-app', '--name', 'ระบบจอง', '--yes'];
+
+	it('still creates the project and exits 0 when stdout is closed (| head -3)', async () => {
+		const h = harness({
+			argv: yesArgs,
+			stdout: { isTTY: false, write: epipe }
+		});
+		expect(await run(h.deps)).toBe(0);
+		expect(existsSync(join(h.cwd, 'my-app', 'README.md'))).toBe(true);
+		expect(git(['log', '-1', '--format=%s'], join(h.cwd, 'my-app'), h.deps.env)).toContain(
+			'chore: init project'
+		);
+	});
+
+	it('exits 0 when stderr is closed and git only produces a warning', async () => {
+		const h = harness({
+			argv: yesArgs,
+			identity: false,
+			stderr: { write: epipe }
+		});
+		expect(await run(h.deps)).toBe(0);
+		expect(existsSync(join(h.cwd, 'my-app', 'README.md'))).toBe(true);
+	});
+
+	it('keeps the error exit code when stderr is closed', async () => {
+		const h = harness({ argv: ['--yes'], stderr: { write: epipe } });
+		expect(await run(h.deps)).toBe(1);
+	});
+
+	it('survives an async error event on the stream, which is how Node reports EPIPE', async () => {
+		const emitter = new EventEmitter();
+		const written: string[] = [];
+		const stdout = Object.assign(emitter, {
+			isTTY: false,
+			write: (text: string) => {
+				written.push(text);
+				// the error arrives after write() returned, and nothing else listens for it
+				queueMicrotask(() => emitter.emit('error', new Error('EPIPE')));
+				return true;
+			}
+		});
+		const h = harness({ argv: yesArgs, stdout });
+		expect(await run(h.deps)).toBe(0);
+		// after the first failure nothing more is written to the broken stream
+		expect(written.length).toBeLessThanOrEqual(1);
 	});
 });

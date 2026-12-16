@@ -1,6 +1,7 @@
 name: CLI
 
 # CLI ที่สร้างโปรเจกต์จาก Template (cli/) ทำงานเฉพาะใน repo ของ Template
+# CLI รันบน Bun เท่านั้น (ไม่ต้องมี Node) ยกเว้น job publish ที่ต้องใช้ npm สำหรับ trusted publishing
 # โปรเจกต์ที่สร้างจาก Template ไม่ต้องใช้ไฟล์นี้ (และไม่ถูกคัดลอกไปโดย CLI)
 on:
   pull_request:
@@ -14,40 +15,44 @@ permissions:
 
 jobs:
   check:
-    name: Check (${{ matrix.os }}, node ${{ matrix.node }})
+    name: Check (${{ matrix.os }}, bun ${{ matrix.bun }})
     if: github.repository == 'importstar/project-starter'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        node: ['22', '24']
+        # the minimum is engines.bun in cli/package.json: keep the two in step
+        bun: ['1.2.23', 'latest']
     defaults:
       run:
         working-directory: cli
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-          cache-dependency-path: cli/package-lock.json
+          bun-version: ${{ matrix.bun }}
 
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run build
 
   smoke:
-    name: Package smoke test (${{ matrix.os }})
+    name: Package smoke test (${{ matrix.os }}, bun ${{ matrix.bun }})
     if: github.repository == 'importstar/project-starter'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          - { os: ubuntu-latest, bun: latest }
+          - { os: macos-latest, bun: latest }
+          - { os: windows-latest, bun: latest }
+          # the minimum Bun (engines.bun in cli/package.json) once, on the cheapest runner
+          - { os: ubuntu-latest, bun: '1.2.23' }
     defaults:
       run:
         shell: bash
@@ -60,26 +65,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: cli/package-lock.json
+          bun-version: ${{ matrix.bun }}
 
       - name: Install and pack
         run: |
           set -euo pipefail
-          # forward slashes: Git Bash and npm on Windows both accept D:/a/_temp, but not a mix with backslashes
+          # forward slashes: Git Bash and Bun on Windows both accept D:/a/_temp, but not a mix with backslashes
           temp="$RUNNER_TEMP"
           if command -v cygpath > /dev/null; then temp="$(cygpath -m "$RUNNER_TEMP")"; fi
           dest="$temp/pack"
           rm -rf "$dest"
           mkdir -p "$dest"
           cd cli
-          npm ci
-          # stdout of npm pack also carries the log of the prepack build, so do not parse it:
-          # the pack directory is empty, take the one .tgz in it
-          npm pack --pack-destination "$dest" > /dev/null
+          bun install --frozen-lockfile
+          # `bun pm pack` runs prepack (the build) and prints its log and the file list, so do not
+          # parse stdout: the pack directory is empty, take the one .tgz in it
+          bun pm pack --destination "$dest" > /dev/null
           shopt -s nullglob
           tarballs=("$dest"/*.tgz)
           if [ "${#tarballs[@]}" -ne 1 ]; then
@@ -87,17 +90,20 @@ jobs:
             exit 1
           fi
           echo "PACKAGE=${tarballs[0]}" >> "$GITHUB_ENV"
+          # what is published: dist/main.js, dist/template.json, package.json, README.md
+          tar -tzf "${tarballs[0]}" | sort
+          test "$(tar -tzf "${tarballs[0]}" | wc -l | tr -d '[:space:]')" = 4
 
       - name: Run the package from the tarball in an empty directory and check the result
         run: |
           set -euo pipefail
           cd "$(mktemp -d)"
-          # --yes before the double dash is npm's; after it, the CLI's
-          npm exec --yes --package="$PACKAGE" -- project-starter my-app --name "ระบบทดสอบ" --yes
+          # bunx flags go before the executable name, everything after it is the CLI's own
+          bunx -p "$PACKAGE" project-starter my-app --name "ระบบทดสอบ" --yes
           cd my-app
 
           test "$(head -n 1 README.md)" = "# 🚀 ระบบทดสอบ (Client Project Delivery)"
-          expected="$(node -p "require(process.env.GITHUB_WORKSPACE + '/cli/package.json').version")"
+          expected="$(bun --print "require(process.env.GITHUB_WORKSPACE + '/cli/package.json').version")"
           test "$(tr -d '[:space:]' < .template-version)" = "$expected"
           test "$(git log -1 --format=%s)" = "chore: init project from project-starter v$expected"
           test -z "$(git status --porcelain --untracked-files=all)"
@@ -126,6 +132,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The CLI is built and tested with Bun, but publishing uses `npm publish`, and that is the only
+      # reason this job has Node: npm trusted publishing (OIDC, no stored token) needs npm 11.5.1+.
+      # Bun's docs (bun.com/docs/pm/cli/publish) describe only token auth (NPM_CONFIG_TOKEN) and
+      # list provenance as unsupported, with no mention of OIDC, so `bun publish` cannot do this.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      # before setup-node: it points npm config at a registry token placeholder that has no business
+      # in the install of public dev dependencies
+      - name: Install dependencies
+        working-directory: cli
+        run: bun install --frozen-lockfile
+
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -136,7 +156,7 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME#v}"
           template="$(tr -d '[:space:]' < .template-version)"
-          package="$(node -p "require('./cli/package.json').version")"
+          package="$(bun --print "require('./cli/package.json').version")"
           echo "tag=$tag .template-version=$template cli/package.json=$package"
           if [ "$tag" != "$template" ] || [ "$tag" != "$package" ]; then
             echo "::error::tag, .template-version และ cli/package.json ต้องเป็นเวอร์ชันเดียวกัน"
@@ -154,8 +174,8 @@ jobs:
         id: registry
         run: |
           set -euo pipefail
-          name="$(node -p "require('./cli/package.json').name")"
-          version="$(node -p "require('./cli/package.json').version")"
+          name="$(bun --print "require('./cli/package.json').name")"
+          version="$(bun --print "require('./cli/package.json').version")"
           url="https://registry.npmjs.org/${name/\//%2F}/$version"
           # Only a definite answer counts: 200 = exists, 404 = does not. Any other status, and any
           # curl failure (DNS, timeout, TLS), stops the job instead of publishing or skipping.
@@ -176,14 +196,8 @@ jobs:
               ;;
           esac
 
-      - name: Build
-        if: steps.registry.outputs.exists == 'false'
-        working-directory: cli
-        run: |
-          npm ci
-          npm run build
-
       - name: Publish
         if: steps.registry.outputs.exists == 'false'
         working-directory: cli
+        # npm runs the prepack script (bun run build) itself, then packs `files` only
         run: npm publish --access public

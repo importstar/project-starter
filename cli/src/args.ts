@@ -9,7 +9,7 @@ export type ArgsResult =
 export const USAGE = `project-starter: สร้างโปรเจกต์ใหม่จาก importstar/project-starter
 
 วิธีใช้
-  npx @importstar/project-starter [โฟลเดอร์] [options]
+  bunx @importstar/project-starter [โฟลเดอร์] [options]
 
 options
   --name <ชื่อ>   ชื่อโปรเจกต์ (ภาษาไทยได้) ถ้าใส่มา จะเติมไว้ในหน้าถามให้
@@ -20,8 +20,8 @@ options
   -v, --version   แสดงเวอร์ชัน
 
 ตัวอย่าง
-  npx @importstar/project-starter
-  npx @importstar/project-starter my-app --name "ระบบจองห้อง" --yes
+  bunx @importstar/project-starter
+  bunx @importstar/project-starter my-app --name "ระบบจองห้อง" --yes
 
 ถ้าไม่ใช่ terminal (เช่นรันใน CI) ต้องใส่ --yes
 `;

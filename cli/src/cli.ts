@@ -12,6 +12,8 @@ import {
 
 export interface Writable {
 	write(text: string): unknown;
+	/** Real streams report a closed pipe as an 'error' event; fakes may leave this out */
+	on?(event: 'error', listener: () => void): unknown;
 }
 
 export interface InteractiveOptions {
@@ -113,8 +115,40 @@ async function runYes(
 	return 0;
 }
 
+/**
+ * stdout or stderr can close under us (`... | head -3`). By then the project is usually already
+ * made, so a closed stream must not crash or print a trace: drop what cannot be delivered and let
+ * the exit code describe the work. Bun throws EPIPE from write(); Node emits an 'error' event.
+ */
+function tolerant<T extends Writable>(stream: T): T {
+	let broken = false;
+	stream.on?.('error', () => {
+		broken = true;
+	});
+	return new Proxy(stream, {
+		get(target, property, receiver) {
+			if (property !== 'write') return Reflect.get(target, property, target) as unknown;
+			return (text: string): boolean => {
+				if (broken) return false;
+				try {
+					target.write(text);
+					return true;
+				} catch {
+					broken = true;
+					return false;
+				}
+			};
+		}
+	});
+}
+
 /** Returns the exit code. Never calls process.exit itself. */
-export async function run(deps: CliDeps): Promise<number> {
+export async function run(rawDeps: CliDeps): Promise<number> {
+	const deps: CliDeps = {
+		...rawDeps,
+		stdout: tolerant(rawDeps.stdout),
+		stderr: tolerant(rawDeps.stderr)
+	};
 	const args = parseCliArgs(deps.argv);
 	if (args.kind === 'help') {
 		deps.stdout.write(USAGE);

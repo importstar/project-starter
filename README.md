@@ -311,12 +311,12 @@ TL ต้องประเมินผลกระทบก่อนที่ A
 ## 13. 🚀 เริ่มต้นใช้งาน
 
 ### 13.1 เริ่มโปรเจกต์ใหม่จาก Template (ทำครั้งเดียวหลังจบ Phase 1 โดย PM หรือ TL)
-1. สร้างโปรเจกต์ด้วย CLI (ต้องมี Node.js 22 ขึ้นไป และ `git`) ซึ่งถามชื่อโปรเจกต์และชื่อโฟลเดอร์ กรอกแถว **Template** แล้วสร้าง Commit แรกให้:
+1. สร้างโปรเจกต์ด้วย CLI (ต้องมี [Bun](https://bun.sh) 1.2.23 ขึ้นไป และ `git` ไม่ต้องมี Node) ซึ่งถามชื่อโปรเจกต์และชื่อโฟลเดอร์ กรอกแถว **Template** แล้วสร้าง Commit แรกให้:
 
    ```bash
-   npx @importstar/project-starter
+   bunx @importstar/project-starter
    # หรือไม่ให้ถาม
-   npx @importstar/project-starter my-app --name "ชื่อโปรเจกต์" --yes
+   bunx @importstar/project-starter my-app --name "ชื่อโปรเจกต์" --yes
    ```
 
    จากนั้นสร้าง repo บน GitHub และ Push ครั้งแรกด้วยคำสั่งที่ CLI แสดง **ก่อน** รัน `lefthook install` และให้คนรันเองใน Terminal เพราะ lefthook และ Hook ของ Claude Code ห้าม Push เข้า main นี่เป็นกรณีเดียวที่ Push เข้า main ได้โดยไม่ผ่าน PR

@@ -19,7 +19,7 @@ import { writeManifest } from '../../scripts/build-template.js';
 
 registerTmpCleanup('file');
 
-// The real template: this repository's git index, exactly what `npm run build` packs.
+// The real template: this repository's git index, exactly what `bun run build` packs.
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 const NOW = new Date(2026, 11, 16);
 
