@@ -1,13 +1,12 @@
-# Spec: [ชื่องาน]
+# Spec NNN: [ชื่องาน]
 
-> คัดลอกโฟลเดอร์นี้เป็น `specs/changes/<เลข Intent issue>-<slug>/` แล้วกรอก (AGENTS.md หมวด 5.2)
-> Part A คือสิ่งที่ตกลงกันว่าจะทำ ส่วน Part B คือวิธีทำ การยอมรับคือ PR Approval ไม่ต้องเซ็นชื่อในไฟล์
+> อยู่คู่กับ `intent.md` ในโฟลเดอร์เดียวกัน ร่างด้วย Skill `spec-writer` หลัง intent ถูก Merge (AGENTS.md หมวด 5)
+> spec ตอบว่า **ต้องเป็นแบบไหนจึงถือว่าเสร็จ** เป็นต้นฉบับของ Requirement, Design และ Acceptance Criteria Issue อ้างหัวข้อในไฟล์นี้แทนการคัดลอก
+> การยอมรับคือการ Merge PR โดย AL อนุมัติ Part A และ Lead อนุมัติ Part B ผู้อนุมัติต้องไม่ใช่ผู้เขียน
 
-* **Intent issue**: #[N]
-* **Status**: `ACCEPTED` | `BASELINED` | `DONE` | `CANCELLED`
-* **Baseline**: [เติมเมื่อ `BASELINED`: YYYY-MM-DD · `LNK-XXX` ของเอกสารที่ตกลงกับลูกค้าตาม SOP]
-* **Requirements Owner (Part A)**: [ชื่อ PM / BA]
-* **Design Owner (Part B)**: [ชื่อ Dev]
+* **Intent**: [`intent.md`](intent.md)
+* **Parent issue**: #[n]
+* **ผู้เขียน**: [คนที่รัน Session Design]
 
 ---
 
@@ -20,7 +19,7 @@
   > I want to [สิ่งที่ต้องการทำในระบบ]
   > So that [คุณค่าทางธุรกิจหรือประโยชน์ที่ได้รับ]
 
-* **Problem**: [ปัญหาเดิมจาก Intent issue และทำไมงานนี้จึงจำเป็น]
+* **Problem**: [สรุปจากหัวข้อ Problem ใน `intent.md` 1–2 ประโยค ห้ามคัดลอกทั้งหมด]
 
 ## 2. 👥 User Roles & Access Control (RBAC)
 
@@ -32,7 +31,7 @@
 
 ## 3. 🎨 User Flow & UX References
 
-* **Design**: `LNK-XXX` (Figma / Wireframe ใน `specs/LINKS.md`)
+* **Design**: `LNK-XXX` (Figma / Wireframe ใน `docs/LINKS.md`)
 * **Key Screen Progression**:
   1. หน้าแสดงรายการสินค้า / ตะกร้า
   2. หน้าต่างยืนยันการทำรายการ (Modal)
@@ -40,21 +39,22 @@
 
 ## 4. 📋 Acceptance Criteria (Given-When-Then)
 
-> AC คือเกณฑ์ของ Test (ตาราง Proof ใน Plan issue), การตรวจรับกับลูกค้า และการแยก **Bug** (ระบบไม่ทำตาม AC) ออกจาก **Change** (ต้องการสิ่งที่ AC ไม่ได้ระบุ ให้เปิด Intent issue ใหม่)
+> AC คือเกณฑ์ของ Test, การตรวจรับกับลูกค้า และการแยก **Bug** (ระบบทำงานไม่ตรง AC) ออกจาก **CR** (ต้องการให้ต่างจาก AC)
+> ID ของ AC (`AC-1`, `AC-2`, ...) เป็นเลขถาวรที่ Issue, Test และแผนอ้างถึง ห้ามเรียงเลขใหม่ AC ที่เลิกใช้ให้ขีดฆ่าและเขียนเหตุผลไว้
 
-### Scenario 1: [Happy Path เช่น การทำรายการสำเร็จ]
+### AC-1: [Happy Path เช่น การทำรายการสำเร็จ]
 * **Given** [สถานะเริ่มต้น เช่น ผู้ใช้ Login อยู่และมียอดในตะกร้า 500 บาท]
 * **When** [การกระทำ เช่น กดปุ่ม 'ชำระเงิน' และสแกน QR สำเร็จ]
 * **Then** [ผลลัพธ์ เช่น บันทึกสถานะเป็น PAID และส่งอีเมลยืนยัน]
 * **And** [ผลลัพธ์ต่อเนื่อง เช่น หักสต็อกสินค้า 1 ชิ้น]
 
-### Scenario 2: [Error Path เช่น วงเงินไม่พอ]
+### AC-2: [Error Path เช่น วงเงินไม่พอ]
 * **Given** [ผู้ใช้เลือกชำระด้วยบัตรเครดิตที่วงเงินไม่พอ]
 * **When** [กดส่งรายการชำระเงิน]
 * **Then** [แสดงข้อความ 'การชำระเงินล้มเหลว: วงเงินไม่เพียงพอ']
 * **And** [สถานะออเดอร์คงเดิมที่ 'UNPAID' และไม่หักสต็อก]
 
-### Scenario 3: [Edge Case / Timeout / Concurrency]
+### AC-3: [Edge Case / Timeout / Concurrency]
 * **Given** [ผู้ใช้เปิดหน้าชำระเงินค้างไว้เกิน 15 นาที]
 * **When** [สแกนชำระเงินหลัง QR Code หมดอายุ]
 * **Then** [ระบบไม่อนุมัติรายการ และแจ้งให้สร้าง QR ใหม่]
@@ -64,18 +64,21 @@
 1. ไม่รองรับการชำระเงินด้วยสกุลเงินต่างประเทศ (รองรับเฉพาะ THB)
 2. ไม่รองรับการผ่อนชำระ (Installment) ในระยะนี้
 
-## 6. ❓ Open Questions
+## 6. 📌 Decisions
 
-> คำถามจาก Intent issue ต้องถูกตอบที่นี่ หรือระบุชัดว่าเลื่อนไปงานไหน ก่อน Merge
+> การตัดสินจาก `intent.md` และที่ตกลงเพิ่มระหว่างเขียน spec ทุก Business rule ใน AC ที่ intent ไม่ได้ระบุ ต้องมีแถวที่นี่
+> ข้อตกลงใน Comment ของ Issue หรือ PR ยังไม่นับจนกว่าจะบันทึกที่นี่ เรื่องที่ยังไม่ได้ตัดสินให้ย้ายไป Out-of-Scope ห้ามมีคำถามค้าง (CI ตรวจคำที่บอกว่ายังไม่ได้ตัดสิน)
 
-* [คำถาม] → [คำตอบ / เลื่อนไป Intent #M]
+| เรื่อง | การตัดสิน | ผู้ตัดสิน | วันที่ | หลักฐาน |
+| :--- | :--- | :--- | :--- | :--- |
+| [เช่น ปัดเศษเงินอย่างไร] | [ปัดลงที่ 2 ตำแหน่ง] | [ชื่อ / ตำแหน่ง] | [YYYY-MM-DD] | [`LNK-XXX` หรือเลขเอกสาร] |
 
 ---
 
 # Part B: Design
 
-> **ต้องมี** เมื่องานเพิ่ม Database Table, Endpoint, Library, External Integration หรือแก้ Auth (AGENTS.md หมวด 3 ข้อห้ามข้อ 1)
-> ถ้าไม่มีสิ่งเหล่านี้ ให้เขียน `N/A: <เหตุผล>` แทนทั้ง Part แล้วลงรายละเอียดใน Plan issue
+> **ต้องมี** เมื่องานแตะหมวดของ Risk High (DB schema/Migration, API contract ระหว่าง Front กับ Back, Auth/สิทธิ์, เงินหรือ Payment, ข้อมูลส่วนบุคคล, การเชื่อมต่อระบบของลูกค้า) หรือเพิ่ม Library (AGENTS.md หมวด 3 ข้อห้ามข้อ 1 และหมวด 5.4)
+> ถ้าไม่มีสิ่งเหล่านี้ ให้เขียน `N/A: <เหตุผล>` แทนทั้ง Part แล้วลงรายละเอียดในแผนของแต่ละ Task
 
 ## 7. 🏗️ Architecture Overview
 
@@ -136,13 +139,13 @@ CREATE INDEX idx_orders_user_id ON orders(user_id);
 
 | AC | ระดับ Test | ขอบเขต |
 | :--- | :--- | :--- |
-| Scenario 1 | Integration | API + DB + Payment mock |
-| Scenario 2 | Unit + Integration | Error mapping และสถานะคงเดิม |
-| Scenario 3 | Integration | QR หมดอายุ (Time mock) |
+| AC-1 | Integration | API + DB + Payment mock |
+| AC-2 | Unit + Integration | Error mapping และสถานะคงเดิม |
+| AC-3 | Integration | QR หมดอายุ (Time mock) |
 
 ## 12. ⚠️ Areas of Concern
 
-> สิ่งที่ขัดกับกฎใน `AGENTS.md`, Library ที่ยังไม่อยู่ใน Tech Stack, ความเสี่ยงด้าน Security หรือ Requirement ที่ยังกำกวม ต้องแก้หรือได้คำตอบจากเจ้าของเรื่องก่อน Merge
+> สิ่งที่ขัดกับกฎใน `AGENTS.md`, Policy ที่ขัดกันเอง, Library ที่ยังไม่อยู่ใน Tech Stack และความเสี่ยงด้าน Security ทุกข้อต้องได้ผลการตัดสินจากเจ้าของเรื่องก่อน Merge
 
 * [ประเด็น] → [ผู้ตัดสิน / ผลการตัดสิน]
 
@@ -150,17 +153,19 @@ CREATE INDEX idx_orders_user_id ON orders(user_id);
 
 ## Change Log
 
-| วันที่ | Intent issue | สิ่งที่เปลี่ยน |
-| :--- | :--- | :--- |
-| YYYY-MM-DD | #[N] | สร้าง Spec |
+> เพิ่มแถวทุกครั้งที่แก้ spec หลัง Merge ครั้งแรก ถ้าเป็น CR ให้ใส่เลขเอกสาร CR และเวอร์ชัน ถ้าไม่ใช่ให้ระบุว่าเป็น Rework
+
+| วันที่ | ที่มา (CR เลขที่ / เวอร์ชัน หรือ Rework) | สิ่งที่เปลี่ยน | PR |
+| :--- | :--- | :--- | :--- |
+| YYYY-MM-DD | สร้าง Spec | - | #[n] |
 
 ## ✅ Acceptance Checklist
 
-> การยอมรับคือ PR Approval: PM รับ Part A และ Tech Lead รับ Part B
+> AL ตรวจ Part A และ Lead ตรวจ Part B ก่อน Approve PR
 
-- [ ] User Story และ Problem ชัดเจน และตรงกับ Intent issue
-- [ ] AC ครอบคลุม Happy Path, Validation Error และ Edge Case ทุกข้อทดสอบได้
+- [ ] User Story และ Problem ตรงกับ `intent.md`
+- [ ] AC มี ID ถาวร ครอบคลุม Happy path, Validation error และ Edge case และทดสอบได้ทุกข้อ
 - [ ] RBAC ครบทุก Role ที่ปรากฏใน Story และ AC
-- [ ] Out-of-Scope ชัดเจน และ Open Questions ตอบครบหรือระบุว่าเลื่อนไปไหน
+- [ ] Out-of-Scope ชัดเจน, Decisions มีผู้ตัดสิน วันที่ และหลักฐานทุกแถว และไม่มีคำถามค้าง
 - [ ] Part B: Schema มี Index และ Rollback, API มี Validation และ Error code ครบ หรือเป็น `N/A` พร้อมเหตุผล
 - [ ] Areas of Concern ได้รับการตัดสินแล้วทุกข้อ

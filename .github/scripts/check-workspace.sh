@@ -13,7 +13,7 @@ if [ -n "$local_only" ]; then
   fail=1
 fi
 
-dangling=$(git grep -nE '\]\([^)]*\.local/' -- specs apps || true)
+dangling=$(git grep -nE '\]\([^)]*\.local/' -- intent docs apps || true)
 if [ -n "$dangling" ]; then
   while IFS= read -r hit; do
     echo "::error::${hit%%:*} ลิงก์ไปไฟล์ Local-only ที่คนอื่นไม่มี (${hit})"

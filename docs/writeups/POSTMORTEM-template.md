@@ -8,7 +8,7 @@
 * **Status**: `INVESTIGATING` | `MITIGATED` | `ACTION_ITEMS_PENDING` | `COMPLETED`
 * **Lead Investigator**: [ชื่อ Tech Lead / Incident Commander]
 * **Incident Responders**: [รายชื่อทีม Dev, DevOps, QA, PM ที่ร่วมแก้ไข]
-* **Related Spec**: `specs/changes/<N>-<slug>/spec.md`
+* **Related Spec**: `intent/<NNN>-<slug>/spec.md`
 * **Related Hotfix / Release**: `hotfix/vX.X.X` (Patch Release `v1.0.1`)
 
 ---
@@ -56,7 +56,7 @@
 * **ทำไมที่ 4 (Why 4)**: ทำไม Part B ถึงตกหล่นการออกแบบ Queue?
   * *คำตอบ*: [เพราะ Part A ของ `spec.md` ไม่ได้ระบุ Non-Functional Requirement (NFR) เรื่อง Concurrency Peak Load]
 * **ทำไมที่ 5 (Why 5 - Root Cause)**: ทำไม Spec ถึงไม่มีการตรวจ NFR นี้ตั้งแต่แรก?
-  * *คำตอบ*: [เพราะ Acceptance Checklist ของ spec และ Skill `write-spec` ยังไม่มีข้อบังคับให้ถามเรื่อง Peak Concurrency ในทุกงานชำระเงิน]
+  * *คำตอบ*: [เพราะ Acceptance Checklist ของ spec และ Skill `spec-writer` ยังไม่มีข้อบังคับให้ถามเรื่อง Peak Concurrency ในทุกงานชำระเงิน]
 
 ---
 
@@ -77,9 +77,9 @@
 
 ## 5. 🛡️ Corrective & Preventative Action Items (แผนงานแก้ไขและป้องกัน)
 
-> Action item ที่แก้ระบบต้องเปิดเป็น Intent issue หรือ Bug issue แล้ววนเข้า Stage Plan ตามปกติ (AGENTS.md หมวด 5)
+> Action item ที่แก้ระบบต้องเปิดเป็น intent ใหม่ หรือ Issue Bug / Chore ตาม AGENTS.md หมวด 5.2 แล้ววนเข้าลูปตามปกติ
 
-| ลำดับ | รายการงานป้องกัน (Action Item) | ประเภท (Type) | ผู้รับผิดชอบ (Owner) | Intent / Bug Issue | กำหนดเสร็จ (Due Date) |
+| ลำดับ | รายการงานป้องกัน (Action Item) | ประเภท (Type) | ผู้รับผิดชอบ (Owner) | intent / Issue | กำหนดเสร็จ (Due Date) |
 | :---: | :--- | :---: | :---: | :---: | :---: |
 | 1 | ปรับ Webhook ให้ทำงานผ่าน Redis Queue (Asynchronous) | **Fix** | `@developer` | `#142` | `YYYY-MM-DD` |
 | 2 | เพิ่ม Integration Test จำลองกรณี Third-party API ช้า (Timeout Mock) | **Test** | `@qa-lead` | `#143` | `YYYY-MM-DD` |
@@ -102,7 +102,7 @@
 
 ### 6.2 การอ้างอิง Post-Mortem นี้ในอนาคต (Prompt Injection Context):
 * เมื่อมีการพัฒนาฟีเจอร์ชำระเงินหรือ Webhook ใหม่ ให้ป้อน Context:  
-  `@specs/writeups/PM-YYYYMMDD-XX.md` ใน Session ที่เขียน spec.md (Part B) และ Implement เสมอ
+  `@docs/writeups/PM-YYYYMMDD-XX.md` ใน Session ที่เขียน spec.md (Part B) และ Implement เสมอ
 
 ---
 
@@ -112,6 +112,6 @@
 
 - [ ] Timeline ถูกถอดอย่างแม่นยำตาม Server Logs และ Alert Timestamps
 - [ ] วิเคราะห์สาเหตุเชิงระบบด้วย 5 Whys ครบถ้วน (Blameless Culture)
-- [ ] ทุก Action Item มี Owner, Intent หรือ Bug issue และ Due Date
+- [ ] ทุก Action Item มี Owner, intent หรือ Issue และ Due Date
 - [ ] อัปเดตข้อห้าม/กฎใหม่ลงใน `AGENTS.md` เรียบร้อยแล้ว
 - [ ] เพิ่ม Automated Regression Test เพื่อป้องกันบั๊กซ้ำใน CI

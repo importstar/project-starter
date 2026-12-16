@@ -1,0 +1,22 @@
+name: "🧹 [CHORE] Chore"
+description: "งานเล็กที่ไม่เปลี่ยน Requirement เช่น อัปเดต Dependency, Refactor ใน Module เดียว, ตั้งค่า CI ส่วนงาน Technical ใหญ่ (ย้ายฐานข้อมูล, อัปเกรด Framework) ต้องเปิด intent แทน"
+title: "[CHORE] <งาน>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ตั้งค่าใน GitHub Project: **Type** = Chore, **Risk**, **Size** และ **Iteration**
+        ถ้าเป็น Risk High ให้ TL ตัดสินก่อนว่าต้องเปิด intent หรือไม่ ห้ามใช้ `[CHORE]` เพื่อข้าม spec
+  - type: textarea
+    id: what
+    attributes:
+      label: "ทำอะไรและทำไม"
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: "ส่วนที่ได้รับผลกระทบ"
+      description: "Module, Dependency หรือ Environment ที่เกี่ยวข้อง และวิธีตรวจว่าไม่มีอะไรพัง"
+    validations:
+      required: true

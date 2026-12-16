@@ -2,4 +2,4 @@ blank_issues_enabled: false
 contact_links:
   - name: 📖 Company Process Docs
     url: https://github.com/importstar/IMPS-Pipeline
-    about: คู่มือกระบวนการของบริษัท (SOP งานกับลูกค้าของโปรเจกต์นี้ดูที่ LNK-010 ใน specs/LINKS.md)
+    about: คู่มือกระบวนการของบริษัท (SOP งานกับลูกค้าของโปรเจกต์นี้ดูที่ LNK-010 ใน docs/LINKS.md)

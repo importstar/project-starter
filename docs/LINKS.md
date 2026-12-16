@@ -2,7 +2,7 @@
 
 > สารบัญของเอกสารและทรัพยากรที่ **อยู่นอก Repo** เช่น NAS, Google Drive, Figma, Cloud Storage, ระบบของลูกค้า และเอกสารกระดาษ
 > ไฟล์นี้บอกว่าของอยู่ที่ไหน ใครดูแล และใครเข้าถึงได้ ไม่ได้เก็บตัวเอกสาร
-> เอกสารใน `specs/` ให้อ้างถึงด้วย ID (เช่น `LNK-001`) แทนการแปะ URL ตรง เมื่อย้ายที่เก็บจะได้แก้ที่ไฟล์นี้ที่เดียว
+> เอกสารใน `intent/` และ `docs/` ให้อ้างถึงด้วย ID (เช่น `LNK-001`) แทนการแปะ URL ตรง เมื่อย้ายที่เก็บจะได้แก้ที่ไฟล์นี้ที่เดียว
 
 ---
 
@@ -45,9 +45,9 @@
 
 | ID | เอกสาร/ทรัพยากร | ระบบที่เก็บ | Location | Owner | ใครเข้าถึงได้ | ความลับ | สถานะ | อัปเดตล่าสุด |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| LNK-001 | SOW / สัญญาจ้าง | [NAS] | `[smb://...]` | `pm` | PM, Tech Lead | Confidential | ACTIVE | [YYYY-MM-DD] |
-| LNK-002 | ใบเสนอราคา / Quotation | [NAS] | `[smb://...]` | `pm` | PM | Confidential | ACTIVE | [YYYY-MM-DD] |
-| LNK-010 | SOP งานกับลูกค้า: ตกลง Scope, ตรวจรับ (UAT), Go-Live และ Change ที่มีค่าใช้จ่าย (AGENTS.md หมวด 5) | [Repo / Drive / NAS] | `[...]` | `pm` | ทีมทั้งหมด | Internal | ACTIVE | [YYYY-MM-DD] |
+| LNK-001 | TOR ที่เซ็นแล้ว / สัญญาจ้าง (ผลของ Phase 1 ใน intent ให้อ้างเลขเอกสารและเวอร์ชัน) | [NAS] | `[smb://...]` | `al` | AL, PM, Tech Lead | Confidential | ACTIVE | [YYYY-MM-DD] |
+| LNK-002 | ใบเสนอราคา / Quotation และเอกสาร CR ที่เซ็นแล้ว | [NAS] | `[smb://...]` | `al` | AL, PM | Confidential | ACTIVE | [YYYY-MM-DD] |
+| LNK-010 | SOP ของ Phase 1 (Pre-production: Lead ถึง TOR) และ Phase 3 (Post-production: UAT, ตรวจรับ, Go-Live, MA, ตกลง CR) (AGENTS.md หมวด 5) | [Repo / Drive / NAS] | `[...]` | `pm` | ทีมทั้งหมด | Internal | ACTIVE | [YYYY-MM-DD] |
 
 ## 2. Design
 
@@ -59,7 +59,7 @@
 
 | ID | เอกสาร/ทรัพยากร | ระบบที่เก็บ | Location | Owner | ใครเข้าถึงได้ | ความลับ | สถานะ | อัปเดตล่าสุด |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| LNK-004 | [เช่น เอกสารระบบเดิม / ตัวอย่างข้อมูล] | [NAS / Drive] | `[...]` | `ba` | [...] | Confidential | ACTIVE | [YYYY-MM-DD] |
+| LNK-004 | [เช่น เอกสารระบบเดิม / ตัวอย่างข้อมูล] | [NAS / Drive] | `[...]` | `al` | [...] | Confidential | ACTIVE | [YYYY-MM-DD] |
 
 ## 4. Meetings & Decisions
 
@@ -72,6 +72,7 @@
 | ID | เอกสาร/ทรัพยากร | ระบบที่เก็บ | Location | Owner | ใครเข้าถึงได้ | ความลับ | สถานะ | อัปเดตล่าสุด |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | LNK-006 | Staging URL | Web | `[https://staging...]` | `devops` | ทีมทั้งหมด | Internal | ACTIVE | [YYYY-MM-DD] |
+| LNK-011 | Jenkins Pipeline: ด่านตรวจหลัง Merge และขั้นอนุมัติขึ้น Production environment (README หมวด 9) | Jenkins | `[https://jenkins.../job/...]` | `tech-lead` | Tech Lead, DevOps | Internal | ACTIVE | [YYYY-MM-DD] |
 
 ## 6. Credentials (ชื่อ Item ใน Vault เท่านั้น)
 
@@ -84,4 +85,4 @@
 | ID | เอกสาร/ทรัพยากร | ระบบที่เก็บ | Location | Owner | ใครเข้าถึงได้ | ความลับ | สถานะ | อัปเดตล่าสุด |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | LNK-008 | ช่องทางคุยกับลูกค้า | [Slack / Line / Teams] | `[...]` | `pm` | [...] | Internal | ACTIVE | [YYYY-MM-DD] |
-| LNK-009 | GitHub Project: Intent, Bug, Plan issue และสถานะงาน (AGENTS.md หมวด 5) | GitHub Projects | `[https://github.com/orgs/<org>/projects/<n>]` | `pm` | ทีมทั้งหมด | Internal | ACTIVE | [YYYY-MM-DD] |
+| LNK-009 | GitHub Project: Parent issue, Task, Bug, Chore, Sprint, Risk และ Size (คัดลอกจาก Project ต้นแบบของบริษัท) | GitHub Projects | `[https://github.com/orgs/<org>/projects/<n>]` | `pm` | ทีมทั้งหมด | Internal | ACTIVE | [YYYY-MM-DD] |

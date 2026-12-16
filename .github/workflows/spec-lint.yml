@@ -3,7 +3,8 @@ name: Spec & Governance Lint
 on:
   pull_request:
     paths:
-      - 'specs/**'
+      - 'intent/**'
+      - 'docs/**'
       - 'AGENTS.md'
       - 'REVIEW.md'
       - 'CLAUDE.md'
@@ -15,6 +16,7 @@ on:
       - '.local/**'
       - 'apps/**/*.md'
       - '**/plan.md'
+      - '**/plans/*.md'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/scripts/**'
       - '.template-version'
@@ -34,23 +36,26 @@ jobs:
 
       - name: Validate Markdown Files Exist & Structure
         run: |
-          echo "Checking specs directory..."
-          test -f specs/changes/_template/spec.md
-          test -d specs/writeups
-          test -f specs/ROLES.md
-          test -f specs/LINKS.md
+          echo "Checking intent template & docs directory..."
+          test -f intent/_template/intent.md
+          test -f intent/_template/spec.md
+          test -f intent/_template/plans/plan-template.md
+          test -d docs/writeups
+          test -f docs/ROLES.md
+          test -f docs/LINKS.md
           echo "Checking rules, review guide, issue forms & templates..."
           test -f AGENTS.md
           test -f REVIEW.md
-          test -f .github/ISSUE_TEMPLATE/01_intent.yml
-          test -f .github/ISSUE_TEMPLATE/02_bug_report.yml
-          test -f .github/ISSUE_TEMPLATE/03_implementation_plan.yml
+          test -f .github/ISSUE_TEMPLATE/01_feature.yml
+          test -f .github/ISSUE_TEMPLATE/02_task.yml
+          test -f .github/ISSUE_TEMPLATE/03_bug_report.yml
+          test -f .github/ISSUE_TEMPLATE/04_chore.yml
           test -f tokens.json
           test -f .local/profile.example.md
           test -f .template-version
           echo "Spec structure validation passed!"
 
-      - name: Validate specs/changes naming & no plan.md
+      - name: Validate intent/ naming, plan locations & no TBD
         run: bash .github/scripts/check-specs.sh
 
       - name: Validate Local/Shared split & tool entry files

@@ -1,0 +1,51 @@
+name: "🐛 Bug"
+description: "ระบบทำงานไม่ตรงกับ spec.md ถ้าต้องการให้ต่างจาก spec ให้ส่งเป็น CR ผ่าน AL แทน TL คัดแยกก่อนเข้า GitHub Project"
+title: "[NNN] Bug: <สรุปอาการ>"
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ใช้เลข `[NNN]` ของ intent ที่ Bug นี้อยู่ ถ้าไม่มี intent ให้เปลี่ยนเป็น `[BUG]`
+        TL คัดแยกแล้วเอา Label `needs-triage` ออก Issue จึงเข้า GitHub Project (AGENTS.md หมวด 5.7)
+  - type: input
+    id: spec
+    attributes:
+      label: "Spec และ AC ที่ไม่ผ่าน"
+      description: "ถ้าไม่มี intent ให้ใส่ -"
+      placeholder: "intent/012-split-payment/spec.md · AC-2"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "Expected vs Actual"
+      placeholder: "ตาม AC-2 ต้องแสดงข้อความ Error แต่หน้าจอค้างที่ Loading"
+    validations:
+      required: true
+  - type: textarea
+    id: steps_to_reproduce
+    attributes:
+      label: "Steps to Reproduce"
+      placeholder: "1. เข้าสู่หน้า...\n2. กดปุ่ม...\n3. พบว่า..."
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: "พบที่"
+      description: "Bug ที่พบบน Production environment ต้องเก็บ Test ที่จำลอง Bug ไว้เป็น Regression test ถาวร"
+      options:
+        - "Local / Dev"
+        - "Staging"
+        - "UAT"
+        - "Production environment"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Evidence"
+      description: "Log, Screenshot หรือ Request ID (ห้ามใส่ Secret หรือข้อมูลส่วนบุคคล)"
+    validations:
+      required: false

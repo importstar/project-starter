@@ -19,6 +19,7 @@
       "Bash(lefthook run:*)",
       "Bash(gh issue view:*)",
       "Bash(gh issue list:*)",
+      "Bash(gh pr view:*)",
       "Bash(bash .github/scripts/check-specs.sh)",
       "Bash(bash .github/scripts/check-workspace.sh)"
     ],
@@ -29,6 +30,21 @@
       "Read(./**/.env.production)",
       "Read(./**/*.pem)",
       "Read(./**/*.key)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/always-pause.sh\"",
+            "timeout": 10,
+            "statusMessage": "Always-pause check"
+          }
+        ]
+      }
     ]
   }
 }

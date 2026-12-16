@@ -1,0 +1,34 @@
+name: "🧩 [NNN] Task"
+description: "งาน 1 ชิ้นใต้ Parent issue: เจ้าของ 1 คน จบใน 1 Sprint ไม่เก็บ Requirement ให้ลิงก์ไปหัวข้อใน spec.md"
+title: "[NNN] <ส่วน>: <งาน>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        เพิ่มเป็น Sub-issue ของ Parent issue `[NNN]` แล้วตั้งค่าใน GitHub Project: **Type** = Task, **Risk**, **Size** (S / M / L), **Iteration** และ Assignee
+        Size L (เกิน 3 วัน) ต้องแตกให้เล็กลงก่อนเข้า Sprint ถ้า Requirement ต้องเปลี่ยน ให้แก้ที่ `spec.md` ไม่ใช่ที่ Issue นี้
+  - type: input
+    id: spec
+    attributes:
+      label: "หัวข้อใน spec.md"
+      placeholder: "intent/012-split-payment/spec.md · AC-2, หัวข้อ 9"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: "ขอบเขตของ Task"
+      description: "ส่งมอบอะไร อ้าง ID ของ AC ไม่ต้องคัดลอก Requirement"
+      placeholder: "Endpoint สร้างรายการแบ่งจ่ายตาม AC-1 ถึง AC-3"
+    validations:
+      required: true
+  - type: dropdown
+    id: plan
+    attributes:
+      label: "ต้องมี plan.md ไหม (AGENTS.md หมวด 5.4)"
+      options:
+        - "ไม่ต้อง: สรุปแผน 4 หัวข้อใน PR description"
+        - "ต้อง: Risk High"
+        - "ต้อง: Dev ที่ยังใหม่ทำ Size M ขึ้นไป"
+    validations:
+      required: true

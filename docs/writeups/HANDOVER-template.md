@@ -106,8 +106,8 @@ npm run start
 ### 5.1 Access & Account Transfer
 * **Cloud / Repository Access**: โอนสิทธิ์ Root / Organization Admin ให้แก่ทีมลูกค้าแล้ว
 * **Third-Party Services**: โอนกรรมสิทธิ์ SendGrid, Payment Gateway, Sentry ให้เรียบร้อย
-* **Credentials**: ส่งมอบผ่าน Vault เท่านั้น ระบุชื่อ Item ตาม `specs/LINKS.md` ห้ามใส่ค่าในเอกสารนี้
+* **Credentials**: ส่งมอบผ่าน Vault เท่านั้น ระบุชื่อ Item ตาม `docs/LINKS.md` ห้ามใส่ค่าในเอกสารนี้
 
 ### 5.2 Acceptance
-* การตรวจรับและ Go-Live กับลูกค้าเป็นไปตาม SOP (`LNK-010`) เอกสารที่ลงนามแล้ว: `LNK-XXX` (วันที่ [YYYY-MM-DD])
+* การตรวจรับและ Go-Live กับลูกค้า (Phase 3) เป็นไปตาม SOP (`LNK-010`) เอกสารที่ลงนามแล้ว: `LNK-XXX` (วันที่ [YYYY-MM-DD])
 * เอกสารนี้ยอมรับภายในทีมด้วย PR Approval ของ Tech Lead
