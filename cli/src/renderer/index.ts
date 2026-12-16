@@ -14,13 +14,19 @@ import type {
 
 export type { KeyEvent, KeyHandler, TermFragment } from './nodes.js';
 
-/** Every `type` string Svelte has passed to `addEventListener`, for the spike report. */
-export const listenerTypesSeen = new Set<string>();
-
-/** Called after every mutation Svelte makes, so the terminal can schedule a redraw. */
+/** Called after every mutation Svelte makes, so the screen can schedule a redraw. */
 let onChange: () => void = () => {};
 export function setChangeListener(listener: () => void): void {
 	onChange = listener;
+}
+
+/** The element that receives keys: the last one given `focus`. */
+let focused: TermElement | null = null;
+
+/** For tests: forget focus and the change listener. */
+export function resetRenderer(): void {
+	focused = null;
+	onChange = () => {};
 }
 
 function detach(node: TermChild): void {
@@ -30,12 +36,15 @@ function detach(node: TermChild): void {
 	node.parent = null;
 }
 
-function parentOf(node: TermChild): TermParent | null {
-	return node.parent;
+/** `<box focus>` arrives as '', `focus={true}` as true, `focus={false}` as false. */
+function isOn(value: unknown): boolean {
+	return value === '' || value === true || value === 'true';
 }
 
-function siblingsOf(node: TermChild): TermChild[] {
-	return node.parent?.children ?? [];
+function updateFocus(element: TermElement, name: string, value: unknown): void {
+	if (name !== 'focus') return;
+	if (isOn(value)) focused = element;
+	else if (focused === element) focused = null;
 }
 
 export default createRenderer<TermNodes>({
@@ -70,16 +79,21 @@ export default createRenderer<TermNodes>({
 		onChange();
 	},
 
+	/** The type says string | null, so numbers and booleans come back as their string form. */
 	getAttribute(element: TermElement, name: string) {
 		const value = element.attributes.get(name);
-		return typeof value === 'string' ? value : null;
+		if (typeof value === 'string') return value;
+		if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+		return null;
 	},
 	setAttribute(element: TermElement, name: string, value: unknown) {
 		element.attributes.set(name, value);
+		updateFocus(element, name, value);
 		onChange();
 	},
 	removeAttribute(element: TermElement, name: string) {
 		element.attributes.delete(name);
+		updateFocus(element, name, false);
 		onChange();
 	},
 	hasAttribute(element: TermElement, name: string) {
@@ -93,11 +107,11 @@ export default createRenderer<TermNodes>({
 		return node.children.at(-1) ?? null;
 	},
 	getNextSibling(node: TermChild) {
-		const siblings = siblingsOf(node);
+		const siblings = node.parent?.children ?? [];
 		return siblings[siblings.indexOf(node) + 1] ?? null;
 	},
 	getParent(node: TermChild) {
-		return parentOf(node);
+		return node.parent;
 	},
 
 	insert(parent: TermParent, node: TermNode, anchor: TermChild | null) {
@@ -115,7 +129,6 @@ export default createRenderer<TermNodes>({
 	},
 
 	addEventListener(element: TermElement, type: string, handler: KeyHandler) {
-		listenerTypesSeen.add(type);
 		let handlers = element.listeners.get(type);
 		if (handlers === undefined) {
 			handlers = new Set();
@@ -128,23 +141,23 @@ export default createRenderer<TermNodes>({
 	}
 });
 
-function findListeners(node: TermNode, type: string): Set<KeyHandler> | null {
-	if (node.kind === 'element') {
-		const own = node.listeners.get(type);
-		if (own !== undefined && own.size > 0) return own;
+function isInside(node: TermNode, root: TermFragment): boolean {
+	let current: TermNode | null = node;
+	while (current !== null) {
+		if (current === root) return true;
+		current = current.kind === 'fragment' ? null : current.parent;
 	}
-	if (node.kind === 'text' || node.kind === 'comment') return null;
-	for (const child of node.children) {
-		const found = findListeners(child, type);
-		if (found !== null) return found;
-	}
-	return null;
+	return false;
 }
 
-/** Spike: deliver the event to the first element (depth first) that listens for `type`. */
-export function dispatch(root: TermFragment, type: string, event: KeyEvent): boolean {
-	const handlers = findListeners(root, type);
-	if (handlers === null) return false;
+/**
+ * Delivers a key to the focused element's `keydown` listeners. Returns false when nothing
+ * received it: no focus, the focused element left the tree, or it has no listener.
+ */
+export function dispatchKey(root: TermFragment, event: KeyEvent): boolean {
+	if (focused === null || !isInside(focused, root)) return false;
+	const handlers = focused.listeners.get('keydown');
+	if (handlers === undefined || handlers.size === 0) return false;
 	for (const handler of [...handlers]) handler(event);
 	return true;
 }

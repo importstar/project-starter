@@ -1,4 +1,4 @@
-export { createProject, describeFsError } from './create.js';
+export { checkTarget, createProject, describeFsError } from './create.js';
 export type { CreateProjectOptions } from './create.js';
 export { loadManifest, parseManifest, ManifestError } from './manifest.js';
 export type { ManifestEntry, TemplateManifest } from './manifest.js';

@@ -42,6 +42,8 @@ export interface CreateProjectOptions {
 	env?: NodeJS.ProcessEnv;
 	/** Decides how commands are quoted. Default: process.platform */
 	platform?: NodeJS.Platform;
+	/** Aborting removes whatever this run created and returns `cancelled` */
+	signal?: AbortSignal;
 }
 
 const fail = (code: CreateError['code'], message: string): CreateProjectResult => ({
@@ -106,6 +108,8 @@ export function describeFsError(error: unknown, path: string): CreateError {
 	return { code: 'write-failed', message: `เขียน ${path} ไม่สำเร็จ: ${reason}` };
 }
 
+const CANCELLED: CreateError = { code: 'cancelled', message: 'ยกเลิกแล้ว ลบไฟล์ที่สร้างไว้เรียบร้อย' };
+
 class WriteFailure extends Error {
 	constructor(readonly detail: CreateError) {
 		super(detail.message);
@@ -150,11 +154,12 @@ function inspectTarget(targetDir: string): TargetState {
 }
 
 /** Writes the entries. Throws WriteFailure; `created` lists everything this run made. */
-function writeEntries(
+async function writeEntries(
 	targetDir: string,
 	entries: readonly ManifestEntry[],
-	created: string[]
-): void {
+	created: string[],
+	signal: AbortSignal | undefined
+): Promise<void> {
 	const ensureDir = (dir: string): void => {
 		try {
 			// returns the first directory it had to create, which is the one to remove again
@@ -172,6 +177,9 @@ function writeEntries(
 		...entries.filter((entry) => entry.mode === '120000')
 	];
 	for (const entry of ordered) {
+		// the sync fs calls block the event loop, so give a Ctrl+C byte the chance to be read
+		await new Promise<void>((done) => setImmediate(done));
+		if (signal?.aborted) throw new WriteFailure(CANCELLED);
 		const full = join(targetDir, ...entry.path.split('/'));
 		ensureDir(join(full, '..'));
 		try {
@@ -226,8 +234,7 @@ function buildNextSteps(
 		...gitSection,
 		{
 			id: 'gh-repo-create',
-			description:
-				'สร้าง repository บน GitHub และ push ครั้งแรก (ต้องทำก่อน lefthook install เพราะ hook บล็อกการ push เข้า main)',
+			description: `สร้าง repository บน GitHub และ push ครั้งแรก (ต้องทำก่อน lefthook install เพราะ hook บล็อกการ push เข้า main) คำสั่งนี้สร้างใต้บัญชีส่วนตัวของคุณ ถ้าจะสร้างใต้ organisation ให้ใช้ <org>/${dirName} แทน`,
 			command: `gh repo create ${quoteArg(dirName, platform)} --private --source . --push`
 		},
 		{
@@ -242,6 +249,17 @@ function buildNextSteps(
 			command: null
 		}
 	];
+}
+
+/**
+ * The checks createProject makes before it writes: a valid folder name, and a path that is
+ * missing or an empty directory. The UI calls this before asking the user to confirm.
+ */
+export function checkTarget(target: string, cwd: string): CreateError | null {
+	const valid = validateTargetPath(target);
+	if (!valid.ok) return { code: 'invalid-target', message: valid.message };
+	const state = inspectTarget(resolve(cwd, valid.value));
+	return typeof state === 'object' ? state : null;
 }
 
 // ---- entry point -----------------------------------------------------------------------
@@ -297,13 +315,18 @@ export async function createProject(
 
 	onProgress({ stage: 'files', message: `กำลังสร้างไฟล์ ${entries.length} รายการ` });
 	const created: string[] = [];
+	const signal = options.signal;
 	try {
-		writeEntries(targetDir, entries, created);
+		if (signal?.aborted) throw new WriteFailure(CANCELLED);
+		await writeEntries(targetDir, entries, created, signal);
 	} catch (error) {
 		removeCreated(created);
 		if (error instanceof WriteFailure) return { ok: false, error: error.detail };
 		return { ok: false, error: describeFsError(error, targetDir) };
 	}
+
+	// registered now so a cancel during git removes the repository as well
+	created.push(join(targetDir, '.git'));
 
 	const context: GitContext = {
 		version: manifest.version,
@@ -319,7 +342,7 @@ export async function createProject(
 	if (!useGit) {
 		gitSection = gitSteps('all', context);
 	} else {
-		const report = await commitInitialFiles(targetDir, env, context, (stage) => {
+		const report = await commitInitialFiles(targetDir, env, context, signal, (stage) => {
 			const messages = {
 				'git-init': 'กำลังสร้าง git repository',
 				'git-add': 'กำลังเพิ่มไฟล์เข้า git',
@@ -327,6 +350,10 @@ export async function createProject(
 			};
 			onProgress({ stage, message: messages[stage] });
 		});
+		if (report.cancelled) {
+			removeCreated(created);
+			return { ok: false, error: CANCELLED };
+		}
 		if (report.committed) {
 			git = 'committed';
 		} else {

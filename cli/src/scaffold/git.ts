@@ -15,7 +15,8 @@ export interface GitResult {
 export function runGit(
 	args: readonly string[],
 	cwd: string,
-	env: NodeJS.ProcessEnv
+	env: NodeJS.ProcessEnv,
+	signal?: AbortSignal
 ): Promise<GitResult> {
 	return new Promise((resolve) => {
 		let stdout = '';
@@ -31,7 +32,8 @@ export function runGit(
 			env: sanitizedGitEnv(env),
 			shell: false,
 			windowsHide: true,
-			stdio: ['ignore', 'pipe', 'pipe']
+			stdio: ['ignore', 'pipe', 'pipe'],
+			...(signal === undefined ? {} : { signal })
 		});
 		child.stdout.setEncoding('utf8').on('data', (chunk: string) => (stdout += chunk));
 		child.stderr.setEncoding('utf8').on('data', (chunk: string) => (stderr += chunk));
@@ -109,7 +111,10 @@ export interface GitProblem {
 	steps: NextStep[];
 }
 
-export type GitReport = { committed: true } | { committed: false; problem: GitProblem };
+export type GitReport =
+	| { committed: true; cancelled: false }
+	| { committed: false; cancelled: true }
+	| { committed: false; cancelled: false; problem: GitProblem };
 
 export interface GitProgress {
 	(stage: 'git-init' | 'git-add' | 'git-commit'): void;
@@ -124,7 +129,7 @@ function problem(
 	const commands = steps.flatMap((s) => (s.command === null ? [] : [s.command]));
 	const warning: ScaffoldWarning = { code, message, commands };
 	if (detail !== undefined && detail.trim() !== '') warning.detail = detail.trim();
-	return { committed: false, problem: { warning, steps } };
+	return { committed: false, cancelled: false, problem: { warning, steps } };
 }
 
 /**
@@ -135,10 +140,16 @@ export async function commitInitialFiles(
 	dir: string,
 	env: NodeJS.ProcessEnv,
 	context: GitContext,
+	signal: AbortSignal | undefined,
 	progress: GitProgress
 ): Promise<GitReport> {
+	const cancelled: GitReport = { committed: false, cancelled: true };
+	const git = (args: readonly string[]): Promise<GitResult> => runGit(args, dir, env, signal);
+	if (signal?.aborted) return cancelled;
 	progress('git-init');
-	const init = await runGit(['init', '-b', 'main'], dir, env);
+	if (signal?.aborted) return cancelled;
+	const init = await git(['init', '-b', 'main']);
+	if (signal?.aborted) return cancelled;
 	if (init.spawnError !== undefined) {
 		const missing = init.spawnError.code === 'ENOENT';
 		return problem(
@@ -158,9 +169,11 @@ export async function commitInitialFiles(
 		);
 	}
 
-	progress('git-add');
 	// -f: a personal global gitignore can list .claude/ and the files would silently go missing
-	const add = await runGit(['add', '-A', '-f'], dir, env);
+	progress('git-add');
+	if (signal?.aborted) return cancelled;
+	const add = await git(['add', '-A', '-f']);
+	if (signal?.aborted) return cancelled;
 	if (add.status !== 0) {
 		return problem(
 			'git-add-failed',
@@ -171,11 +184,8 @@ export async function commitInitialFiles(
 	}
 	if (context.executables.length > 0) {
 		// survives core.fileMode=false, where `git add` would record every file as 100644
-		const chmod = await runGit(
-			['update-index', '--chmod=+x', '--', ...context.executables],
-			dir,
-			env
-		);
+		const chmod = await git(['update-index', '--chmod=+x', '--', ...context.executables]);
+		if (signal?.aborted) return cancelled;
 		if (chmod.status !== 0) {
 			return problem(
 				'git-add-failed',
@@ -187,12 +197,14 @@ export async function commitInitialFiles(
 	}
 
 	progress('git-commit');
+	if (signal?.aborted) return cancelled;
 	// useConfigOnly: never commit under a name and email git guessed from the user and hostname
 	const strict = ['-c', 'user.useConfigOnly=true'];
 	const [author, committer] = await Promise.all([
-		runGit([...strict, 'var', 'GIT_AUTHOR_IDENT'], dir, env),
-		runGit([...strict, 'var', 'GIT_COMMITTER_IDENT'], dir, env)
+		git([...strict, 'var', 'GIT_AUTHOR_IDENT']),
+		git([...strict, 'var', 'GIT_COMMITTER_IDENT'])
 	]);
+	if (signal?.aborted) return cancelled;
 	if (author.status !== 0 || committer.status !== 0) {
 		return problem(
 			'git-identity-missing',
@@ -213,5 +225,5 @@ export async function commitInitialFiles(
 			commit.stderr || commit.stdout
 		);
 	}
-	return { committed: true };
+	return { committed: true, cancelled: false };
 }

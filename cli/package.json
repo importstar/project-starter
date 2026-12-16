@@ -2,6 +2,24 @@
   "name": "@importstar/project-starter",
   "version": "2.1.0",
   "description": "Create a new project from the importstar/project-starter template",
+  "keywords": [
+    "project-starter",
+    "scaffold",
+    "template",
+    "cli"
+  ],
+  "homepage": "https://github.com/importstar/project-starter/tree/main/cli#readme",
+  "bugs": {
+    "url": "https://github.com/importstar/project-starter/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/importstar/project-starter.git",
+    "directory": "cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "project-starter": "dist/main.js"
@@ -13,6 +31,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "prepack": "npm run build",
     "build": "vite build",
     "test": "vitest run",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

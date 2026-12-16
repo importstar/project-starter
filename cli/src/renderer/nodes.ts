@@ -1,10 +1,16 @@
 /** Key event handed to `onkeydown` handlers in components. */
 export interface KeyEvent {
-	/** `'a'`, `'enter'`, `'backspace'`, `'escape'`, `'c'` (with ctrl) or `'unknown'` */
+	/**
+	 * The typed character(s) for text, otherwise `'enter'`, `'backspace'`, `'escape'`, `'tab'`,
+	 * `'up'`, `'down'`, `'left'`, `'right'`, `'home'`, `'end'`, `'delete'`, `'insert'`,
+	 * `'pageup'`, `'pagedown'`, the letter for a Ctrl combination (`'c'`) or `'unknown'`.
+	 */
 	name: string;
-	/** Raw bytes the terminal sent */
+	/** Raw characters the terminal sent for this key */
 	sequence: string;
 	ctrl: boolean;
+	/** Text to insert (one grapheme), or null for keys that are not text */
+	text: string | null;
 }
 
 export type KeyHandler = (event: KeyEvent) => void;

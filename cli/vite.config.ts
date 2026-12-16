@@ -1,4 +1,5 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defaultServerConditions, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -22,7 +23,14 @@ function templateManifest(): Plugin {
 	};
 }
 
+const { version } = JSON.parse(
+	readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')
+) as {
+	version: string;
+};
+
 export default defineConfig({
+	define: { __CLI_VERSION__: JSON.stringify(version) },
 	plugins: [
 		svelte({
 			compilerOptions: { experimental: { customRenderer: true } },

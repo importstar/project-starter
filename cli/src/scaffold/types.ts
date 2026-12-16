@@ -53,7 +53,8 @@ export type CreateErrorCode =
 	| 'target-is-file'
 	| 'target-is-symlink'
 	| 'symlink-not-permitted'
-	| 'write-failed';
+	| 'write-failed'
+	| 'cancelled';
 
 export interface CreateError {
 	code: CreateErrorCode;
