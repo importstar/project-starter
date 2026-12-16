@@ -90,9 +90,13 @@ jobs:
             exit 1
           fi
           echo "PACKAGE=${tarballs[0]}" >> "$GITHUB_ENV"
-          # what is published: dist/main.js, dist/template.json, package.json, README.md
-          tar -tzf "${tarballs[0]}" | sort
-          test "$(tar -tzf "${tarballs[0]}" | wc -l | tr -d '[:space:]')" = 4
+          # read from the cli/ directory with a relative require: no drive letters or backslashes involved
+          echo "CLI_VERSION=$(bun --print "require('./package.json').version")" >> "$GITHUB_ENV"
+          # What is published: dist/main.js, dist/template.json, package.json, README.md.
+          # The file goes in through stdin: `tar -tzf D:/...` makes GNU tar read "D" as a remote host.
+          listing="$(tar -tzf - < "${tarballs[0]}" | sort)"
+          echo "$listing"
+          test "$(echo "$listing" | wc -l | tr -d '[:space:]')" = 4
 
       - name: Run the package from the tarball in an empty directory and check the result
         run: |
@@ -103,7 +107,7 @@ jobs:
           cd my-app
 
           test "$(head -n 1 README.md)" = "# 🚀 ระบบทดสอบ (Client Project Delivery)"
-          expected="$(bun --print "require(process.env.GITHUB_WORKSPACE + '/cli/package.json').version")"
+          expected="$CLI_VERSION"
           test "$(tr -d '[:space:]' < .template-version)" = "$expected"
           test "$(git log -1 --format=%s)" = "chore: init project from project-starter v$expected"
           test -z "$(git status --porcelain --untracked-files=all)"

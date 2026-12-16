@@ -99,7 +99,7 @@ bun run build          # ได้ dist/main.js และ dist/template.json
 
 `bun run format` จัดรูปแบบให้ ส่วน `bun run build` ต้องรันใน git repo ที่ stage `.template-version` แล้ว (ดูหัวข้อก่อนหน้า)
 
-- **Vite, Vitest, svelte-check และ prettier มี shebang `#!/usr/bin/env node`** `cli/bunfig.toml` ตั้ง `[run] bun = true` ให้ `bun run` ใช้ runtime ของ Bun แทน จึงไม่ต้องมี Node (ตรวจโดยรันทั้งสี่คำสั่งโดยไม่มี `node` ใน PATH) ห้ามรันด้วย `npm run` หรือ `npx vitest` เพราะจะไปรันบน Node
+- **Vite, Vitest, svelte-check และ prettier มี shebang `#!/usr/bin/env node`** ทุก script ใน `package.json` จึงเรียกด้วย `bun --bun <tool>` เพื่อให้รันบน runtime ของ Bun แม้เครื่องมี Node อยู่ใน PATH (ตรวจทั้ง Bun 1.2.23 และ 1.4.4 ทั้งมีและไม่มี Node โดยใส่ `node` ปลอมที่บันทึกการถูกเรียกไว้ใน PATH ผลคือไม่ถูกเรียกเลย) ห้ามรันด้วย `npm run` หรือ `npx vitest` และห้ามเรียก `bun run vitest` ตรง ๆ เพราะ `bunfig.toml` แบบ `[run] bun = true` ใช้ได้เฉพาะ Bun รุ่นใหม่ (ที่ 1.2.23 ถูกเมินเมื่อมี Node ใน PATH ซึ่งเป็นเหตุให้ CI เคยล้ม จึงไม่ใช้)
 - `src/runtime.test.ts` ล้มถ้า Vitest ไม่ได้รันบน Bun กัน test ที่รันบน runtime อื่นโดยไม่รู้ตัว
 - **ทำไมยังใช้ Vite และ Vitest ไม่ใช้ `bun build` / `bun test`**: Svelte custom renderer ต้อง override `generate: 'client'` ผ่าน plugin ของ Vite ทั้งตอน build และตอนรัน test
 - **`bun.lock`** เป็นไฟล์ text commit เข้า repo สร้างด้วย Bun 1.2.23 (`lockfileVersion: 1`) โดยตั้งใจ เพราะ Bun ที่ใหม่กว่าอ่านได้ แต่ lockfile ที่เขียนด้วย Bun 1.4 (`lockfileVersion: 2`) Bun ต่ำกว่า 1.4 อ่านไม่ได้ ถ้าจะอัปเกรด lockfile ต้องยกขั้นต่ำของ `engines.bun` และ matrix ใน `cli.yml` พร้อมกัน ไม่มี `package-lock.json` อีกต่อไป

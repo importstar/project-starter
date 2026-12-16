@@ -1,4 +1,0 @@
-# Dev tools (vite, vitest, svelte-check, prettier) have `#!/usr/bin/env node` shebangs.
-# Run them on Bun's runtime too, so the whole toolchain works without Node installed.
-[run]
-bun = true

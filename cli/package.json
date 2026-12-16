@@ -32,11 +32,11 @@
   },
   "scripts": {
     "prepack": "bun run build",
-    "build": "vite build",
-    "test": "vitest run",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "build": "bun --bun vite build",
+    "test": "bun --bun vitest run",
+    "typecheck": "bun --bun svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "format": "bun --bun prettier --write .",
+    "format:check": "bun --bun prettier --check ."
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.3",
