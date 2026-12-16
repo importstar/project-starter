@@ -32,7 +32,7 @@
 1. ถามชื่อโปรเจกต์ แล้วแทน `[Project Name]` ในหัวข้อของ `README.md`
 2. กรอกแถว **Template** ใน README Quick Facts เป็น `project-starter v<ค่าใน .template-version> · สร้างเมื่อ <วันที่ Init>`
 3. **ห้ามแก้ `.template-version`**: เป็นหลักฐานว่าโปรเจกต์สร้างจาก Template เวอร์ชันไหน
-4. ชวนผู้ใช้กรอก Quick Facts ที่เหลือ (รวมรอบ UAT) และ `docs/LINKS.md` โดยเฉพาะ `LNK-001` TOR, `LNK-009` GitHub Project, `LNK-010` SOP ของ Phase 1 และ 3 และ `LNK-011` Jenkins แล้ว Commit ด้วยข้อความ `chore: init project from project-starter v<version>` ถ้า CLI ใช้ข้อความนี้ไปแล้ว ให้ใช้ `chore: fill project quick facts and links` ถ้ามี `cli/` และ `.github/workflows/cli.yml` ติดมาจาก Use this template ให้ลบใน Commit เดียวกัน เพราะเป็นของตัว Template เท่านั้น
+4. ชวนผู้ใช้กรอก Quick Facts ที่เหลือ (รวมรอบ UAT) และ `docs/LINKS.md` โดยเฉพาะ `LNK-001` TOR, `LNK-009` GitHub Project, `LNK-010` SOP ของ Phase 1 และ 3 และ `LNK-011` Jenkins แล้ว Commit ด้วยข้อความ `chore: init project from project-starter v<version>` ถ้า CLI ใช้ข้อความนี้ไปแล้ว ให้ใช้ `chore: fill project quick facts and links` ถ้ามี `cli/` และ `.github/workflows/cli.yml` ติดมาจาก Use this template ให้ลบใน Commit เดียวกัน เพราะเป็นของตัว Template เท่านั้น และใส่ `CR: ลบ CLI ของ Template ตอน Init` ใน PR description เพราะ CI นับเป็นการลบ Test เดิม
 5. **ตั้งค่า GitHub และ Jenkins ตาม Checklist ใน README หมวด 13.2** ทีละข้อ:
    * คำสั่ง `gh` ที่แก้ระบบภายนอก (Label, Project) ต้องแสดงคำสั่งเต็มและรอผู้ใช้ยืนยันก่อนรันทุกครั้ง
    * ขั้นที่ทำผ่านหน้าเว็บ (Workflow ของ Project), `/install-github-app` และ Jenkins ให้บอกผู้ใช้ทำเอง แล้วถามว่าทำเสร็จหรือยัง ห้ามสรุปว่าตั้งค่าครบถ้าผู้ใช้ยังไม่ยืนยัน
@@ -221,7 +221,7 @@ intent บอกว่าทำไมต้องทำ spec บอกว่า�
 | Deploy ขึ้น Production environment | – | TL ผ่าน Jenkins ถ้า TL เขียนโค้ดชุดนั้นเอง ให้ Lead อีกคนอนุมัติ |
 
 * **ไม่ใช้ Branch protection ของ GitHub**: Jenkins (`LNK-011`) เป็นด่านตรวจแทน และหยุด Deploy ถ้า Commit ไม่ได้มาจาก PR ที่ผู้อนุมัติไม่ใช่ผู้เขียน (README หมวด 9) GitHub จึงไม่กัน Merge ให้ Agent ต้องไม่ Merge เอง
-* **เข้า main ผ่าน PR เท่านั้น**: ห้าม Push ตรงเข้า main หรือ master ทุกกรณี ทั้งคนและ Agent (lefthook `pre-push` และ Hook ของ Claude Code บล็อกไว้ ส่วน Jenkins หยุด Deploy ถ้าหลุดไป) ยกเว้น Push ครั้งแรกของ repo ที่เพิ่งสร้างด้วย CLI ซึ่งคนต้องรันเอง (README หมวด 13.1)
+* **เข้า main ผ่าน PR เท่านั้น**: ห้าม Push ตรงเข้า main หรือ master ทั้งคนและ Agent (lefthook `pre-push` และ Hook ของ Claude Code บล็อกไว้ ส่วน Jenkins หยุด Deploy ถ้าหลุดไป) ยกเว้น Push ครั้งแรกของ repo ที่เพิ่งสร้างด้วย CLI ซึ่งคนต้องรันเอง (README หมวด 13.1)
 * **Always-pause**: Agent หยุดถามมนุษย์ทุกครั้ง แม้ได้ Autonomy เต็มที่ ในกรณี: Approve หรือ Merge PR ทุกชนิด, Deploy ขึ้น Production environment, ปรับ Risk ลง, เพิ่ม Library ใหม่, ลบหรือแก้ Test เดิม
 * **Hook ของ Always-pause** (`.claude/hooks/always-pause.sh` และ `.github/scripts/check-changes.py`, README หมวด 13.5): Claude Code ขึ้นหน้าต่างให้คนยืนยันก่อน Approve หรือ Merge PR, Deploy ที่ลงทะเบียนไว้, เพิ่ม Library ที่ยังไม่มีใน spec และลบ ย้าย Skip หรือแก้ Test เดิม ส่วนการ Push เข้า main หรือ master ถูกปฏิเสธเสมอ เครื่องมืออื่นที่ไม่มี Hook ต้องหยุดถามเองตามข้อก่อนหน้า และ CI (`change-guard.yml`) ตรวจ Library กับ Test ซ้ำในทุก PR
 * **เมื่อถึงกรณี Always-pause หรือ Hook ปฏิเสธ**: ห้ามหยุดเงียบและห้ามเลือกทางเอง ให้ถามผู้ใช้เป็นคำถามพร้อมตัวเลือก (เช่น AskUserQuestion) ว่าจะทำต่ออย่างไร แล้วทำตามที่ผู้ใช้เลือกเท่านั้น ถ้าผู้ใช้กดไม่ยืนยันในหน้าต่างของ Hook ถือเป็นคำสั่งแล้ว ให้หยุดรอคำสั่งถัดไป

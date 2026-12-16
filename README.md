@@ -320,7 +320,7 @@ TL ต้องประเมินผลกระทบก่อนที่ A
    ```
 
    จากนั้นสร้าง repo บน GitHub และ Push ครั้งแรกด้วยคำสั่งที่ CLI แสดง **ก่อน** รัน `lefthook install` และให้คนรันเองใน Terminal เพราะ lefthook และ Hook ของ Claude Code ห้าม Push เข้า main นี่เป็นกรณีเดียวที่ Push เข้า main ได้โดยไม่ผ่าน PR
-   > ทางสำรองถ้าใช้ CLI ไม่ได้: กด **Use this template** ที่ `importstar/project-starter` แล้ว Agent จะช่วยตั้งชื่อ กรอกแถว **Template** และลบ `cli/` กับ `.github/workflows/cli.yml` ที่ติดมา
+   > ทางสำรองถ้าใช้ CLI ไม่ได้: กด **Use this template** ที่ `importstar/project-starter` แล้ว Agent จะช่วยตั้งชื่อ กรอกแถว **Template** และลบ `cli/` กับ `.github/workflows/cli.yml` ที่ติดมา (PR นี้ต้องมีบรรทัด `CR:` เพราะ CI นับเป็นการลบ Test เดิม)
 2. เปิดด้วย AI tool ตัวไหนก็ได้ Agent จะตรวจเจอว่าโปรเจกต์ยัง Init ไม่ครบ แล้วพาทำขั้นที่เหลือและ Checklist ในหมวด 13.2 (`AGENTS.md` หมวด 0.2)
 3. ห้ามแก้ `.template-version` ไฟล์นี้บอกว่าโปรเจกต์สร้างจาก Template เวอร์ชันไหน
 4. กรอก Quick Facts ให้ครบ (รวมรอบ UAT) และกรอก `LNK-001` (TOR), `LNK-009` (GitHub Project), `LNK-010` (SOP) และ `LNK-011` (Jenkins) ใน `docs/LINKS.md`
@@ -365,7 +365,7 @@ rm -rf apps/api/.git
 1. เปิดโปรเจกต์ด้วย AI tool ที่ใช้อยู่ (Claude Code, Codex, Cursor ฯลฯ) ทุกตัวอ่านกฎจาก `AGENTS.md`
 2. Agent จะเสนอรายการ Role จาก [`docs/ROLES.md`](docs/ROLES.md) ให้เลือก (เลือกได้หลาย Role) แล้วบันทึกลง `.local/profile.md` ซึ่งไม่ถูก commit
    > ถ้าจะสร้างเองก็ได้: `cp .local/profile.example.md .local/profile.md` แล้วกรอกค่า
-3. ติดตั้ง Git hooks: `lefthook install` (ตรวจ Secret และโครงสร้างตอน Commit และห้าม Push ตรงเข้า main ตอน Push)
+3. ติดตั้ง Git hooks: `lefthook install` ถ้าเพิ่งสร้างโปรเจกต์ด้วย CLI ให้ Push ครั้งแรกก่อน (หมวด 13.1) (ตรวจ Secret และโครงสร้างตอน Commit และห้าม Push ตรงเข้า main ตอน Push)
 4. Login GitHub CLI ให้ Agent อ่าน Issue ได้: `gh auth login` แล้ว `gh auth refresh -s project`
 
 ### 13.5 สำหรับผู้ใช้ Claude Code
