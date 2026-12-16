@@ -1,0 +1,25 @@
+name: "📦 [NNN] Parent issue ของ intent"
+description: "Issue แม่ของงานที่มี intent ใช้ติดตามความคืบหน้าใน GitHub Project ไม่เก็บ Requirement (AGENTS.md หมวด 5)"
+title: "[NNN] <ชื่องาน>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        เปิดพร้อม PR ของ `intent/<NNN>-<slug>/intent.md` เพื่อจองเลข intent ถ้า intent ถูกปฏิเสธ ให้ปิด Issue นี้เป็น Not planned เลขจะยังถูกจองไว้
+        ตั้งค่าใน GitHub Project: **Type** = Feature, **Risk**, **Size** (S / M / L / XL) และ **Target date**
+        **ห้ามใส่ Iteration** ให้ Parent issue และห้ามเขียน Requirement ที่นี่ Requirement อยู่ใน `spec.md`
+  - type: input
+    id: intent
+    attributes:
+      label: "Intent"
+      placeholder: "intent/012-split-payment/intent.md"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "ที่มา"
+      description: "เลขเอกสารและเวอร์ชันของ TOR หรือ CR ถ้าแปะลิงก์ ลิงก์ต้องตั้งสิทธิ์แล้ว เพราะทุกคนที่เข้า Repo ได้จะเห็น"
+      placeholder: "TOR-2026-014 เวอร์ชัน 2 ข้อ 3.4"
+    validations:
+      required: true

@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 📖 Master Pipeline Documentation
+  - name: 📖 Company Process Docs
     url: https://github.com/importstar/IMPS-Pipeline
-    about: ดูคู่มือและข้อกำหนดกระบวนการทำงาน 5-Phase Governance
+    about: คู่มือกระบวนการของบริษัท (SOP งานกับลูกค้าของโปรเจกต์นี้ดูที่ LNK-010 ใน docs/LINKS.md)

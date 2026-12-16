@@ -7,6 +7,16 @@ pre-commit:
     local-state-guard:
       tags: governance
       run: bash .github/scripts/check-workspace.sh
+    intent-guard:
+      tags: governance
+      run: bash .github/scripts/check-specs.sh
     trailing-whitespace:
       run: sed -i --follow-symlinks 's/[ \t]*$//' {staged_files}
       stage_fixed: true
+
+pre-push:
+  commands:
+    main-via-pr-only:
+      tags: governance
+      use_stdin: true
+      run: bash .github/scripts/check-push.sh

@@ -17,7 +17,10 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(lefthook run:*)",
-      "Bash(bash .github/scripts/check-skills.sh)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(bash .github/scripts/check-specs.sh)",
       "Bash(bash .github/scripts/check-workspace.sh)"
     ],
     "deny": [
@@ -32,12 +35,24 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-bmad.sh",
-            "timeout": 10
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/always-pause.sh\"",
+            "timeout": 10,
+            "statusMessage": "Always-pause check"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.github/scripts/check-changes.py\" hook",
+            "timeout": 15,
+            "statusMessage": "Library & Test gate"
           }
         ]
       }

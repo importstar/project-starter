@@ -3,8 +3,10 @@ name: Spec & Governance Lint
 on:
   pull_request:
     paths:
-      - '.specs/**'
+      - 'intent/**'
+      - 'docs/**'
       - 'AGENTS.md'
+      - 'REVIEW.md'
       - 'CLAUDE.md'
       - 'GEMINI.md'
       - 'tokens.json'
@@ -12,9 +14,11 @@ on:
       - '.agents/**'
       - '.claude/**'
       - '.local/**'
-      - '_bmad/**'
-      - '_bmad-output/**'
       - 'apps/**/*.md'
+      - '**/plan.md'
+      - '**/plans/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/scripts/**'
       - '.template-version'
   push:
     branches:
@@ -32,23 +36,27 @@ jobs:
 
       - name: Validate Markdown Files Exist & Structure
         run: |
-          echo "Checking .specs directory..."
-          test -d .specs/product
-          test -d .specs/features
-          test -d .specs/rfcs
-          test -d .specs/amendments
-          test -d .specs/writeups
-          test -f .specs/ROLES.md
-          test -f .specs/LINKS.md
-          echo "Checking AGENTS.md, tokens.json & profile template..."
+          echo "Checking intent template & docs directory..."
+          test -f intent/_template/intent.md
+          test -f intent/_template/spec.md
+          test -f intent/_template/plans/plan-template.md
+          test -d docs/writeups
+          test -f docs/ROLES.md
+          test -f docs/LINKS.md
+          echo "Checking rules, review guide, issue forms & templates..."
           test -f AGENTS.md
+          test -f REVIEW.md
+          test -f .github/ISSUE_TEMPLATE/01_feature.yml
+          test -f .github/ISSUE_TEMPLATE/02_task.yml
+          test -f .github/ISSUE_TEMPLATE/03_bug_report.yml
+          test -f .github/ISSUE_TEMPLATE/04_chore.yml
           test -f tokens.json
           test -f .local/profile.example.md
           test -f .template-version
           echo "Spec structure validation passed!"
 
-      - name: Validate BMAD Skills (Gate 0-1 allowlist)
-        run: bash .github/scripts/check-skills.sh
+      - name: Validate intent/ naming, plan locations & no TBD
+        run: bash .github/scripts/check-specs.sh
 
       - name: Validate Local/Shared split & tool entry files
         run: bash .github/scripts/check-workspace.sh
