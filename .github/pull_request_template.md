@@ -7,6 +7,7 @@ Refs #<!-- เลข Parent issue -->
 Closes #<!-- เลข Task, Bug หรือ Chore issue -->
 
 * **Intent**: `intent/<NNN>-<slug>/` · **Risk**: Low | Medium | High · **Size**: S | M | L
+* **CR**: <!-- กรอกเมื่อ PR นี้ลบ ย้าย Skip หรือแก้ Test เดิม: เลขเอกสาร CR และเวอร์ชัน หรือแถว Rework ใน Change Log ของ spec ถ้าไม่แตะ Test เดิมให้เว้นว่าง (CI ตรวจ) -->
 
 ---
 
@@ -30,10 +31,10 @@ Closes #<!-- เลข Task, Bug หรือ Chore issue -->
 ### Definition of Done
 - [ ] Test เขียนจาก AC ใน spec ก่อนหรือพร้อมโค้ด และผ่านทั้งหมด
 - [ ] Diff ตรงกับแผน หรือแก้แผนแล้ว (plan.md ใน Commit เดียวกัน หรือแก้ PR description)
-- [ ] Bug: Commit Test ที่ Fail ก่อนแก้โค้ด และไม่แตะ Test นั้น (Bug จาก Production environment เก็บเป็น Regression test ถาวร)
-- [ ] ไม่ได้ลบ, Skip หรือแก้ Test เดิมให้ผ่าน (ถ้าแก้เพราะ spec เปลี่ยน ให้อ้าง CR)
+- [ ] Bug: Branch `NNN-<issue>-bug-slug` หรือ `bug-<issue>-slug` Commit Test ที่ Fail ก่อนแก้โค้ด และไม่แตะ Test นั้น (CI ตรวจลำดับ Commit และ Bug จาก Production environment เก็บเป็น Regression test ถาวร)
+- [ ] ไม่ได้ลบ, Skip หรือแก้ Test เดิมให้ผ่าน (ถ้าแก้เพราะ spec เปลี่ยน ให้กรอก **CR** ในหัวข้อที่มา)
 - [ ] Lint, Format และ Type-check ผ่าน ไม่มี `any` หรือ `@ts-ignore`
-- [ ] Table, Endpoint และ Library ตรงกับ Part B ของ `spec.md`
+- [ ] Table, Endpoint และ Library ตรงกับ Part B ของ `spec.md` (Library ใหม่ต้องมีชื่อเป็น `code` ใน spec บน main ไม่อย่างนั้น CI Fail)
 - [ ] ไม่มี Hardcode Credentials หรือ Secrets
 - [ ] UI ใช้ค่าจาก `tokens.json` และแนบ Screenshot แล้ว
 

@@ -84,17 +84,17 @@
 
 ### ❌ ข้อห้ามเด็ดขาด (DON'Ts)
 1. **ห้ามเพิ่ม Table, Endpoint, Library, External integration หรือแก้ Auth โดยไม่มี Part B (Design) ใน `spec.md` บน main**
-2. **ห้ามลบหรือ Bypass Test เดิม**: Test พังให้แก้ Logic หรืออัปเดต Test ตาม spec ที่เปลี่ยนแล้วเท่านั้น ห้ามลบเพื่อให้ CI ผ่าน
+2. **ห้ามลบหรือ Bypass Test เดิม**: Test พังให้แก้ Logic หรืออัปเดต Test ตาม spec ที่เปลี่ยนแล้วเท่านั้น ห้ามลบเพื่อให้ CI ผ่าน PR ที่ลบ ย้าย Skip หรือแก้บรรทัดของ Test เดิมต้องกรอก `CR:` ใน PR description (CI ตรวจ)
 3. **ห้าม Hardcode Secrets/Credentials**: ดึงผ่าน Environment Variables (`.env`) เสมอ
 4. **ห้ามใช้ `any`, `@ts-ignore` หรือ Python ที่ไม่มี Type Hint**
-5. **ห้ามเพิ่ม External Library นอก Tech Stack (หมวด 1)** โดยไม่ระบุใน Areas of Concern ของ `spec.md` และได้ Tech Lead อนุมัติ
+5. **ห้ามเพิ่ม External Library นอก Tech Stack (หมวด 1)** โดยไม่ระบุใน Areas of Concern ของ `spec.md` และได้ Tech Lead อนุมัติ เขียนชื่อ Package เป็น `code` ตรงตามที่ติดตั้ง เพราะ Hook และ CI ตรวจชื่อจาก `spec.md` และหมวด 1 ที่อยู่บน main
 
 ### ✅ สิ่งที่ต้องทำเสมอ (DOs)
 1. **TDD**: เขียน Test จาก AC ใน spec ก่อนหรือพร้อมโค้ด ห้ามเขียนหลังโค้ดเสร็จ
 2. **Validate ที่ Boundary**: ใช้ Schema Validation (Pydantic / Zod) กับ Input จาก Client และ External API
 3. **Handle Errors**: ตอบกลับด้วย Standard Error Response Format
 4. **Use Design Tokens**: ใช้ค่าจาก `tokens.json` เท่านั้น ห้าม Arbitrary values (เช่น `style="margin-top: 13px"`)
-5. **Bug fix เริ่มจาก Failing Test**: Commit Test ที่ทำให้ Bug ปรากฏก่อน แล้วแก้โค้ดโดยไม่แตะ Test นั้น
+5. **Bug fix เริ่มจาก Failing Test**: Commit Test ที่ทำให้ Bug ปรากฏก่อน แล้วแก้โค้ดโดยไม่แตะ Test นั้น (CI ตรวจลำดับ Commit ใน Branch ของ Bug)
 6. **Agent ผิดซ้ำ 2 ครั้ง ให้เพิ่มกฎในไฟล์นี้**: ผ่าน PR ให้ Tech Lead Review และรักษาไฟล์นี้ให้กระชับ เพราะ Agent อ่านทั้งไฟล์ทุก Session
 7. **ค้นก่อนถาม ห้ามถามซ้ำ**: ก่อนถามเรื่อง Requirement ให้ค้นหัวข้อ Decisions ใน `intent/*/intent.md` และ `intent/*/spec.md` ถ้าตัดสินแล้วให้ใช้ตามนั้นและอ้างที่มา ถ้าผู้ใช้ต้องการเปลี่ยนการตัดสินเดิม ให้ทำตามขั้นตอน CR (หมวด 5.7)
 
@@ -173,9 +173,9 @@ intent บอกว่าทำไมต้องทำ spec บอกว่า�
 | :--- | :--- | :--- |
 | intent | `intent/NNN-slug/` เลข 3 หลักรันต่อ Repo ห้ามใช้ซ้ำแม้ intent ที่ถูกปฏิเสธ slug เป็นภาษาอังกฤษตัวเล็ก 2–5 คำ ห้ามเปลี่ยนชื่อโฟลเดอร์หลัง Merge | `intent/012-split-payment/` |
 | Issue | `[NNN]` นำหน้าชื่อ และผูกเป็น Sub-issue ของ Parent issue | `#42 [012] API: split endpoint` |
-| Branch | `NNN-<issue>-slug` ส่วน PR ของ intent และ spec ใช้เลข Parent issue | `012-42-split-endpoint`, `012-40-spec` |
+| Branch | `NNN-<issue>-slug` ถ้าเป็น Bug ใช้ `NNN-<issue>-bug-slug` ส่วน PR ของ intent และ spec ใช้เลข Parent issue | `012-42-split-endpoint`, `012-55-bug-rounding`, `012-40-spec` |
 | PR | ชื่อขึ้นต้นด้วย `[NNN]` PR ของ intent และ spec ใช้ `Refs #<parent>` PR ของโค้ดใช้ `Closes #<task>` | `[012] API: split endpoint` |
-| งานที่ไม่มี intent | Issue `[BUG]` หรือ `[CHORE]` และ Branch `bug-<issue>-slug` หรือ `chore-<issue>-slug` ถ้าเป็น Bug ของ Feature ที่มี intent ให้ใช้เลข intent นั้นและตั้ง Type เป็น Bug | `[CHORE] อัปเดต FastAPI` |
+| งานที่ไม่มี intent | Issue `[BUG]` หรือ `[CHORE]` และ Branch `bug-<issue>-slug` หรือ `chore-<issue>-slug` ถ้าเป็น Bug ของ Feature ที่มี intent ให้ใช้เลข intent นั้น ตั้ง Type เป็น Bug และตั้ง Branch ตามแถว Branch | `[CHORE] อัปเดต FastAPI`, `bug-61-login-timeout` |
 
 * **Parent issue** `[NNN] <ชื่องาน>` เปิดพร้อม PR ของ intent เลขจึงถูกจองไว้แม้ intent ถูกปฏิเสธ (ปิด Parent เป็น Not planned)
 * **Sub-issue**: ผูกผ่านหน้าเว็บ (Add sub-issue) หรือ `gh api graphql -f query='mutation($p:ID!,$c:ID!){addSubIssue(input:{issueId:$p,subIssueId:$c}){issue{number}}}' -f p=<id ของ Parent> -f c=<id ของ Issue ลูก>` (หา id ด้วย `gh issue view <N> --json id`) เพราะ `gh issue` ยังไม่มี Flag สำหรับ Sub-issue
@@ -223,7 +223,7 @@ intent บอกว่าทำไมต้องทำ spec บอกว่า�
 * **ไม่ใช้ Branch protection ของ GitHub**: Jenkins (`LNK-011`) เป็นด่านตรวจแทน และหยุด Deploy ถ้า Commit ไม่ได้มาจาก PR ที่ผู้อนุมัติไม่ใช่ผู้เขียน (README หมวด 9) GitHub จึงไม่กัน Merge ให้ Agent ต้องไม่ Merge เอง
 * **เข้า main ผ่าน PR เท่านั้น**: ห้าม Push ตรงเข้า main หรือ master ทุกกรณี ทั้งคนและ Agent (lefthook `pre-push` และ Hook ของ Claude Code บล็อกไว้ ส่วน Jenkins หยุด Deploy ถ้าหลุดไป)
 * **Always-pause**: Agent หยุดถามมนุษย์ทุกครั้ง แม้ได้ Autonomy เต็มที่ ในกรณี: Approve หรือ Merge PR ทุกชนิด, Deploy ขึ้น Production environment, ปรับ Risk ลง, เพิ่ม Library ใหม่, ลบหรือแก้ Test เดิม
-* **Hook ของ Always-pause** (`.claude/hooks/always-pause.sh`, README หมวด 13.5): Claude Code ขึ้นหน้าต่างให้คนยืนยันก่อนรันคำสั่ง Approve หรือ Merge PR และ Deploy ที่ลงทะเบียนไว้ ส่วนการ Push เข้า main หรือ master ถูกปฏิเสธเสมอ เครื่องมืออื่นที่ไม่มี Hook ต้องหยุดถามเองตามข้อก่อนหน้า
+* **Hook ของ Always-pause** (`.claude/hooks/always-pause.sh` และ `.github/scripts/check-changes.py`, README หมวด 13.5): Claude Code ขึ้นหน้าต่างให้คนยืนยันก่อน Approve หรือ Merge PR, Deploy ที่ลงทะเบียนไว้, เพิ่ม Library ที่ยังไม่มีใน spec และลบ ย้าย Skip หรือแก้ Test เดิม ส่วนการ Push เข้า main หรือ master ถูกปฏิเสธเสมอ เครื่องมืออื่นที่ไม่มี Hook ต้องหยุดถามเองตามข้อก่อนหน้า และ CI (`change-guard.yml`) ตรวจ Library กับ Test ซ้ำในทุก PR
 * **เมื่อถึงกรณี Always-pause หรือ Hook ปฏิเสธ**: ห้ามหยุดเงียบและห้ามเลือกทางเอง ให้ถามผู้ใช้เป็นคำถามพร้อมตัวเลือก (เช่น AskUserQuestion) ว่าจะทำต่ออย่างไร แล้วทำตามที่ผู้ใช้เลือกเท่านั้น ถ้าผู้ใช้กดไม่ยืนยันในหน้าต่างของ Hook ถือเป็นคำสั่งแล้ว ให้หยุดรอคำสั่งถัดไป
   * ตัวเลือกต้องมีทางที่ผ่าน PR หรือให้คนกดเอง (เช่น Push เข้า Branch ของงานแล้วเปิด PR หรือให้ Reviewer กด Approve หรือ Merge บน GitHub) และทางที่ยังไม่ทำขั้นนี้
   * ห้ามเลี่ยงด้วยคำสั่งรูปแบบอื่น, MCP tool หรือการแก้ Hook ถ้าเครื่องมือถามผู้ใช้ไม่ได้ (เช่น `claude -p`) ให้รายงานพร้อมตัวเลือกแล้วจบงาน
@@ -242,7 +242,7 @@ PR ทุกอันต้องผ่าน CI และ AI review ก่อ�
 **Bug**: TL คัดแยกทุกตัวและเป็นคนเอา Label `needs-triage` ออก Agent ช่วยเทียบกับ spec และเสนอผลได้ แต่ห้ามเอา Label ออกเอง
 1. **เทียบกับ spec**: ระบบทำงานไม่ตรง spec คือ Bug ทีมแก้เอง ถ้าลูกค้าต้องการให้ต่างจาก spec คือ CR ส่งต่อให้ AL ห้ามแก้ spec ในนามของ Bug fix
 2. **แยกตามขนาด**: Bug เล็กเปิด Issue `[NNN]` Type Bug พร้อม Risk และ Size ใต้ Parent ของ Feature นั้น ถ้า Parent ปิดไปแล้วให้เป็น Issue เดี่ยวที่ใช้เลข `[NNN]` เดิม ส่วน Bug ใหญ่หรือกระทบ Design ให้เปิด intent ใหม่
-3. **แก้**: Commit Test ที่จำลอง Bug และ Fail ก่อน แล้วแก้โค้ดจน Test ผ่านโดยไม่แตะ Test ตัวนั้น Bug ที่เจอบน Production environment ให้เก็บ Test นั้นไว้เป็น Regression test ถาวร
+3. **แก้**: ใช้ Branch ของ Bug ตามหมวด 5.3 Commit Test ที่จำลอง Bug และ Fail ก่อน แล้วแก้โค้ดจน Test ผ่านโดยไม่แตะ Test ตัวนั้น (Hook ล็อก Test ที่ Commit แล้ว และ CI ตรวจลำดับ Commit) Bug ที่เจอบน Production environment ให้เก็บ Test นั้นไว้เป็น Regression test ถาวร
 
 **CR**: AL รับคำขอและตกลงกับลูกค้านอก Repo หลัง TL ประเมินผลกระทบแล้ว (README หมวด 11)
 1. **ช่วย TL ประเมินผลกระทบ**: อ่าน spec กับโค้ด แล้วระบุ intent และ Issue ที่กำลังทำซึ่งได้รับผลกระทบ พร้อมเสนอ Risk และ Size

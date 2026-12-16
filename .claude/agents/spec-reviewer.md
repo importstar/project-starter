@@ -23,7 +23,7 @@ Check, in order:
 8. **No open questions**: no "TBD", "?" items, "รอคำตอบ", "เลื่อนไปคุย" or similar anywhere. Every Decisions row has a decider, a date and evidence. Every business rule in the ACs that the intent does not state traces to a Decisions row.
 9. **Requirements vs Design**: Part A does not prescribe implementation (tables, endpoints, libraries). That belongs in Part B.
 10. **Part B**: if the work touches a Risk High area (DB schema/migration, front–back API contract, auth/permissions, money or payment, personal data, client system integration) or adds a library, Part B is filled in: schema with index and rollback, API with validation and error codes, a test for every AC in the Test Strategy. Otherwise Part B says `N/A: <reason>`.
-11. **Areas of Concern**: policy conflicts, libraries outside AGENTS.md section 1, conflicts with AGENTS.md section 3 and security risks are listed, each with a decider and a decision.
+11. **Areas of Concern**: policy conflicts, libraries outside AGENTS.md section 1, conflicts with AGENTS.md section 3 and security risks are listed, each with a decider and a decision. Each new library is written as `code` with its exact install name (for example `httpx` or `@tanstack/svelte-query`), because the hook and CI approve libraries by that name.
 12. **Change Log**: if the spec already exists on main, the diff adds a Change Log row. A CR row cites the CR document number and version.
 
 Do not tick the checklist. Approval is a human decision.

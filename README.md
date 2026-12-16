@@ -158,9 +158,9 @@ spec มีเฉพาะเมื่อมี intent ส่วนการว�
 | :--- | :--- | :--- |
 | intent | `intent/NNN-slug/` เลข 3 หลักรันต่อ Repo ห้ามใช้ซ้ำแม้ intent ที่ถูกปฏิเสธ slug เป็นภาษาอังกฤษตัวเล็ก 2–5 คำ ห้ามเปลี่ยนชื่อโฟลเดอร์หลัง Merge | `intent/012-split-payment/` |
 | Issue | `[NNN]` นำหน้าชื่อ และผูกเป็น Sub-issue ของ Parent issue | `#42 [012] API: split endpoint` |
-| Branch | `NNN-<issue>-slug` ส่วน PR ของ intent และ spec ใช้เลข Parent issue | `012-42-split-endpoint`, `012-40-spec` |
+| Branch | `NNN-<issue>-slug` ถ้าเป็น Bug ใช้ `NNN-<issue>-bug-slug` ส่วน PR ของ intent และ spec ใช้เลข Parent issue | `012-42-split-endpoint`, `012-55-bug-rounding`, `012-40-spec` |
 | PR | ชื่อขึ้นต้นด้วย `[NNN]` PR ของ intent และ spec ใช้ `Refs #<parent>` PR ของโค้ดใช้ `Closes #<task>` | `[012] API: split endpoint` |
-| งานที่ไม่มี intent | Issue `[BUG]` หรือ `[CHORE]` และ Branch `bug-<issue>-slug` หรือ `chore-<issue>-slug` ถ้าเป็น Bug ของ Feature ที่มี intent ให้ใช้เลข intent นั้นและตั้ง Type เป็น Bug | `[CHORE] อัปเดต FastAPI` |
+| งานที่ไม่มี intent | Issue `[BUG]` หรือ `[CHORE]` และ Branch `bug-<issue>-slug` หรือ `chore-<issue>-slug` ถ้าเป็น Bug ของ Feature ที่มี intent ให้ใช้เลข intent นั้น ตั้ง Type เป็น Bug และตั้ง Branch ตามแถว Branch | `[CHORE] อัปเดต FastAPI`, `bug-61-login-timeout` |
 
 ```text
 intent/012-split-payment/
@@ -256,7 +256,7 @@ flowchart LR
 PR ทุกอันต้องผ่าน CI และ AI review ก่อนถึงคน ส่วน Lead ตัดสินแค่ 3 เรื่อง คือ ครอบคลุม spec ไหม ตรงกับแผนไหม และความเสี่ยงยอมรับได้ไหม
 
 1. **ก่อนเปิด PR**: รันคำสั่งตรวจสอบ (`AGENTS.md` หมวด 4) และ Subagent `verifier` แล้วแนบผล Test และ Screenshot ใน PR
-2. **CI**: รัน Test และ Build แล้วแนบผลไว้กับ Check run
+2. **CI**: รัน Test และ Build แล้วแนบผลไว้กับ Check run และ `change-guard.yml` ตรวจ 3 เรื่อง: Library ใหม่ต้องมีชื่อใน `spec.md` หรือ Tech Stack บน main, Test เดิมที่ถูกลบ ย้าย Skip หรือแก้ต้องมีบรรทัด `CR:` ใน PR description และ Branch ของ Bug ต้อง Commit Test ก่อนแก้โค้ด
 3. **AI review**: Claude Review ทุก PR ตาม [`REVIEW.md`](REVIEW.md) ทั้ง Convention, Code smell และ Security และตอบ Comment ที่ขึ้นต้นด้วย `@claude` AI review ไม่นับเป็นการอนุมัติ
 4. **คน Review ตามตาราง Risk** (หมวด 5): ตรวจว่า Test ครอบคลุม Acceptance Criteria ใน spec และ Diff ตรงกับแผน ใช้ผล Test และ Screenshot ที่แนบมาแทนการกดทดสอบเอง ยกเว้น Risk High ที่ Lead ทดสอบเองด้วย
 5. **Jenkins ตรวจหลัง Merge** (`LNK-011`): ตรวจว่า Commit บน main มาจาก PR ที่มีผู้อนุมัติซึ่งไม่ใช่ผู้เขียน และ CI ผ่าน ถ้าไม่ผ่านให้หยุด Pipeline และแจ้ง TL ถ้าผ่านให้ Deploy ขึ้น Staging
@@ -272,7 +272,7 @@ Bug ทุกตัวต้องผ่านการคัดแยกโด�
 1. **เทียบกับ spec**: ระบบทำงานไม่ตรง spec คือ Bug ทีมแก้เอง ถ้าลูกค้าต้องการให้ต่างจาก spec คือ CR ส่งต่อให้ AL ตามหมวด 11
 2. **ตัดสินใจ**: แก้ทันที นัดไว้ Sprint ถัดไป หรือปิดพร้อมเหตุผล
 3. **แยกตามขนาด**: Bug เล็กเปิด Issue `[NNN]` Type Bug พร้อม Risk และ Size ใต้ Parent ของ Feature นั้น ถ้า Parent ปิดไปแล้วให้เป็น Issue เดี่ยวที่ใช้เลข `[NNN]` เดิม ส่วน Bug ใหญ่หรือกระทบ Design ให้เปิด intent ใหม่
-4. **แก้**: Commit Test ที่จำลอง Bug และ Fail ก่อน แล้วแก้โค้ดจน Test ผ่านโดยไม่แตะ Test ตัวนั้น
+4. **แก้**: ใช้ Branch `NNN-<issue>-bug-slug` หรือ `bug-<issue>-slug` (หมวด 6) Commit Test ที่จำลอง Bug และ Fail ก่อน แล้วแก้โค้ดจน Test ผ่านโดยไม่แตะ Test ตัวนั้น CI ตรวจว่า Commit ที่มีแค่ Test มาก่อน Commit ที่แก้โค้ด และไม่มี Commit หลังจากนั้นแตะ Test ตัวนั้น
 5. **Bug ที่เจอบน Production environment**: เก็บ Test ตัวนั้นไว้เป็น Regression test ถาวร
 
 ---
@@ -347,6 +347,11 @@ rm -rf apps/api/.git
 # 3. อัปเดต Tech Stack (หมวด 1) และคำสั่งตรวจสอบ (หมวด 4) ใน AGENTS.md ให้ตรงกับโค้ดจริง
 ```
 
+หลังติดตั้งแล้ว ให้ปรับ Gate กัน Library และ Test (หมวด 13.5) ใน PR เดียวกัน:
+* เขียนชื่อ Package หลักใน Tech Stack (หมวด 1 ของ `AGENTS.md`) เป็น `code` ตรงตามที่ติดตั้ง เช่น `fastapi` หรือ `@sveltejs/kit` Library ที่อยู่ใน Manifest ตอนตั้งต้นถือว่าอนุมัติแล้ว ส่วน Library ที่เพิ่มทีหลังต้องมีชื่อใน `spec.md` หรือหมวด 1
+* ปรับ `TEST_PATH_PATTERNS` และ `SKIP_MARKERS` ใน `.github/scripts/check-changes.py` ให้ตรงกับที่เก็บ Test และ Test framework จริง
+* เมื่อมีคำสั่ง Test แล้ว ให้เพิ่ม Job ใน CI ที่รัน Test ที่ Commit ของ Test ใน Branch ของ Bug แล้วต้อง Fail เพราะตอนนี้ `change-guard.yml` ตรวจแค่ลำดับ Commit
+
 ### 13.4 ครั้งแรกบนเครื่องใหม่ (ทุกคน ใช้ AI tool ตัวไหนก็ได้)
 1. เปิดโปรเจกต์ด้วย AI tool ที่ใช้อยู่ (Claude Code, Codex, Cursor ฯลฯ) ทุกตัวอ่านกฎจาก `AGENTS.md`
 2. Agent จะเสนอรายการ Role จาก [`docs/ROLES.md`](docs/ROLES.md) ให้เลือก (เลือกได้หลาย Role) แล้วบันทึกลง `.local/profile.md` ซึ่งไม่ถูก commit
@@ -365,6 +370,12 @@ rm -rf apps/api/.git
    * ถ้าถูกปฏิเสธ Claude จะถามต่อเป็นคำถามพร้อมตัวเลือก เช่น Push เข้า Branch ของงานแล้วเปิด PR หรือยังไม่ทำ แล้วทำตามที่เลือกเท่านั้น ถ้าคนกดไม่ยืนยันในหน้าต่าง Claude จะหยุดรอคำสั่ง ส่วน `claude -p` ที่ไม่มีคนตอบจะรายงานพร้อมตัวเลือกแล้วจบงาน
    * Hook ทำงานเมื่อเปิด `claude` ที่ root ของ Repo เท่านั้น เพราะ Claude Code อ่าน `.claude/settings.json` จากโฟลเดอร์ที่เปิด
    * ตรวจจากข้อความของคำสั่ง จึงไม่ครอบคลุมเครื่องมืออื่นและ MCP tool และคำสั่งที่มีข้อความพวกนี้อยู่ข้างใน (เช่น `echo`) ก็ถูกตรวจด้วย ด่านที่ตรวจจาก Branch ปลายทางจริงคือ lefthook `pre-push` (หมวด 13.4) และ Jenkins (หมวด 9)
+6. **Gate กัน Library และ Test** (`.github/scripts/check-changes.py` ต้องมี `python3`) ขึ้นหน้าต่างให้คนยืนยันเมื่อ:
+   * **เพิ่ม Library ที่ยังไม่มีชื่อเป็น `code` ใน `spec.md` หรือหมวด 1 ของ `AGENTS.md` บน main**: ทั้งคำสั่ง เช่น `npm install <pkg>`, `uv add`, `pip install <pkg>` และการแก้ `package.json`, `pyproject.toml` หรือ `requirements*.txt` ยกเว้น Manifest ที่ยังไม่มีบน main (ตอนตั้งต้น `apps/`) ส่วน `npm ci`, `npm install` เปล่า, `uv sync` และ `pip install -r` ไม่ถาม
+   * **ลบ ย้าย เขียนทับ หรือแก้บรรทัดของ Test ที่อยู่บน main แล้ว หรือเพิ่ม skip / only**: ทั้งผ่าน Edit และคำสั่งเช่น `rm`, `git rm`, `mv`, `sed -i` ส่วนการเขียน Test ใหม่ เพิ่ม Test ต่อในไฟล์เดิม ย้ายบรรทัด หรือแก้แค่ช่องว่างไม่ถาม (CI ใช้เกณฑ์เดียวกัน)
+   * **อยู่ใน Branch ของ Bug แล้วแตะ Test ที่จำลอง Bug**: คือ Test ใน Commit ที่มาก่อน Commit แรกที่แก้โค้ด (CI ใช้เกณฑ์เดียวกัน)
+   * Gate อ่าน spec จาก `origin/main` ในเครื่อง ถ้าเพิ่ง Merge spec ที่ระบุ Library ให้ `git fetch` ก่อน
+   * ถ้าไม่มี `python3` หรือหา main ไม่เจอ Gate จะปล่อยผ่าน ด่านจริงคือ CI (`change-guard.yml`) ซึ่ง Fail ในกรณีเดียวกัน ยกเว้นการแก้ Test ที่ผ่านได้เมื่อกรอก `CR:` ใน PR description
 
 ---
 
@@ -386,7 +397,7 @@ rm -rf apps/api/.git
 ├── .agents/skills/             # 🧠 Skill ของทีม: intent-writer, spec-writer
 ├── .claude/                    # ⚙️ Claude Code: settings, hooks (always-pause), agents (spec-reviewer, verifier), rules
 ├── .local/                     # 🔒 ของแต่ละเครื่อง ไม่ commit (profile.md)
-├── .github/                    # 🤖 Issue forms (Parent, Task, Bug, Chore), PR template, CI
+├── .github/                    # 🤖 Issue forms (Parent, Task, Bug, Chore), PR template, CI, scripts (Guard ที่ CI, lefthook และ Hook ใช้ร่วมกัน)
 ├── AGENTS.md                   # 📜 กฎของ AI Agent (CLAUDE.md คือ symlink)
 ├── REVIEW.md                   # 🔍 ขั้นตอน Review PR (AI และคน)
 ├── tokens.json                 # 🎨 Design Tokens

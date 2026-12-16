@@ -21,6 +21,7 @@ description: เขียนหรือแก้ spec.md (ต้องเป็
    * เรื่องที่ไม่รู้ให้ถามผู้ใช้ (AL) ทันที ถ้ายังตัดสินไม่ได้ ให้ย้ายไป Out-of-Scope และเสนอให้เปิด intent ใหม่ภายหลัง ห้ามใส่ TBD (CI ตรวจ)
 5. **Part B (Design)**: ต้องมีเมื่องานแตะหมวดของ Risk High หรือเพิ่ม Library (AGENTS.md หมวด 5.4) นอกนั้นใส่ `N/A: <เหตุผล>` ฝั่ง Dev ใช้ `/pstack:architect` หรือ `/pstack:how` ช่วยออกแบบได้
 6. **Areas of Concern**: ระบุทุกจุดที่ Policy ขัดกันเอง ขัดกับกฎใน `AGENTS.md` ใช้ Library นอก Tech Stack (Tech Lead ต้องอนุมัติ) หรือมีความเสี่ยงด้าน Security พร้อมชื่อผู้ตัดสิน ทุกข้อต้องได้ผลการตัดสินก่อน Merge ห้ามซ่อน
+   * เขียนชื่อ Library เป็น `code` ตรงตามชื่อที่ติดตั้ง เช่น `httpx` หรือ `@tanstack/svelte-query` เพราะ Hook และ CI อนุมัติ Library จากชื่อใน spec ที่ Merge แล้ว
 7. **ตรวจ**: รัน Subagent `spec-reviewer` แล้วแก้ตามผลจนได้ `READY`
 8. **เปิด PR เมื่อผู้ใช้สั่ง**: Branch `NNN-<เลข Parent>-spec` ชื่อ PR `[NNN] Spec: <ชื่องาน>` และใส่ `Refs #<เลข Parent>`
    * AL อนุมัติ Part A และ Lead อนุมัติ Part B ผู้อนุมัติต้องไม่ใช่ผู้เขียน Agent ห้าม Approve หรือ Merge เอง

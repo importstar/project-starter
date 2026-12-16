@@ -63,7 +63,7 @@ Lead ตัดสิน 3 เรื่อง: ครอบคลุม spec ไ�
 
 ## 6. ไม่ต้อง Review
 
-* สิ่งที่ CI หรือ `lefthook.yml` ตรวจอยู่แล้วจริง ให้ดูใน `.github/workflows/` และ `lefthook.yml` ก่อน (ตอนนี้มี Secret pattern, Local-only files, Trailing whitespace, โครงสร้างของ `intent/`, ตำแหน่งของไฟล์แผน และคำว่า TBD) ส่วน Lint และ Format ยังต้องตรวจจาก Output ที่แนบใน PR จนกว่าจะเพิ่มเข้า CI
+* สิ่งที่ CI หรือ `lefthook.yml` ตรวจอยู่แล้วจริง ให้ดูใน `.github/workflows/` และ `lefthook.yml` ก่อน (ตอนนี้มี Secret pattern, Local-only files, Trailing whitespace, โครงสร้างของ `intent/`, ตำแหน่งของไฟล์แผน, คำว่า TBD, Library ใหม่ที่ไม่มีชื่อใน spec, Test เดิมที่ถูกลบ ย้าย Skip หรือแก้โดยไม่มี `CR:` และลำดับ Commit ของ Bug fix) ถ้า PR อ้าง `CR:` เพื่อแก้ Test เดิม ให้ตรวจว่า spec เปลี่ยนจริงและ Test ใหม่ตรงกับ spec ฉบับนั้น ส่วน Lint และ Format ยังต้องตรวจจาก Output ที่แนบใน PR จนกว่าจะเพิ่มเข้า CI
 * Lockfile และไฟล์ที่ Generate อัตโนมัติ
 
 ## 7. ผลของ Review

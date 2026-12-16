@@ -44,6 +44,17 @@
             "statusMessage": "Always-pause check"
           }
         ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.github/scripts/check-changes.py\" hook",
+            "timeout": 15,
+            "statusMessage": "Library & Test gate"
+          }
+        ]
       }
     ]
   }

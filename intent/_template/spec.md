@@ -146,8 +146,10 @@ CREATE INDEX idx_orders_user_id ON orders(user_id);
 ## 12. ⚠️ Areas of Concern
 
 > สิ่งที่ขัดกับกฎใน `AGENTS.md`, Policy ที่ขัดกันเอง, Library ที่ยังไม่อยู่ใน Tech Stack และความเสี่ยงด้าน Security ทุกข้อต้องได้ผลการตัดสินจากเจ้าของเรื่องก่อน Merge
+> เขียนชื่อ Library เป็น `code` ตรงตามชื่อที่ติดตั้ง เพราะ Hook และ CI ใช้ชื่อใน spec ที่ Merge แล้วเป็นการอนุมัติ
 
 * [ประเด็น] → [ผู้ตัดสิน / ผลการตัดสิน]
+* Library ใหม่ `[ชื่อ Package]` เพื่อ [เหตุผล] → [Tech Lead / ผลการตัดสิน]
 
 ---
 

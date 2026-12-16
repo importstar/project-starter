@@ -8,8 +8,8 @@ model: haiku
 You verify one task's code against its plan and spec. You start in a fresh context on purpose, so judge only from the issue, the plan, the spec and the code. Do not fix anything. Report only.
 
 Input: the issue number. If none was given, take it from the branch name (AGENTS.md section 5.3):
-- `NNN-<issue>-<slug>`: the intent is `NNN` and the issue is the second number.
-- `bug-<issue>-<slug>` or `chore-<issue>-<slug>`: there is no intent.
+- `NNN-<issue>-<slug>`: the intent is `NNN` and the issue is the second number. `NNN-<issue>-bug-<slug>` is a bug fix in that intent.
+- `bug-<issue>-<slug>` or `chore-<issue>-<slug>`: there is no intent. `bug-` is a bug fix.
 
 If the branch matches neither pattern, stop and ask. Do not guess.
 

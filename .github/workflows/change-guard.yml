@@ -1,0 +1,36 @@
+name: Library & Test Gate
+
+# AGENTS.md หมวด 3: Library ใหม่ต้องมีใน spec.md ที่ Merge แล้ว, ห้ามลบ Skip หรือแก้ Test เดิมโดยไม่อ้าง CR,
+# Bug fix ต้อง Commit Test ที่ Fail ก่อนแก้โค้ด กฎและ Pattern อยู่ใน .github/scripts/check-changes.py ที่เดียว
+# (ใช้ร่วมกับ Hook ของ Claude Code) รันทุก PR และรันใหม่เมื่อแก้ PR description เพื่อให้เพิ่มบรรทัด CR: ได้
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: change-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  change-guard:
+    name: New libraries, existing tests & bug-fix commit order
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Check against base branch
+        # ส่งค่าจาก PR ผ่าน env เท่านั้น ห้ามแทนค่า PR description ลงในคำสั่งตรง ๆ
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 .github/scripts/check-changes.py ci --base "$BASE_REF" --head "$HEAD_SHA" --branch "$HEAD_REF"
